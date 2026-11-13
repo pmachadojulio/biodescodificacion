@@ -251,6 +251,29 @@ h2.sect{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(-
 .sesion-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sesion-head b{font-size:12.5px}
 .sesion textarea{width:100%;min-height:56px;margin-top:6px}
+/* Sesiones — tarjetas plegables */
+details.sesion{padding:0;border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+details.sesion>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);user-select:none}
+details.sesion>summary::-webkit-details-marker{display:none}
+details.sesion>summary::before{content:"▸";font-size:10px;color:var(--ink-muted);margin-right:2px}
+details.sesion[open]>summary::before{content:"▾"}
+details.sesion[open]>summary{border-bottom:1px solid var(--border)}
+.sesion-title{font-size:12.5px;font-weight:600;flex:1}
+.sesion-meta{font-size:11px;color:var(--ink-muted);white-space:nowrap}
+.sesion-body{padding:10px 12px}
+.sesion-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.sesion-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin:10px 0 2px}
+.sesion-empty{font-size:12px;color:var(--ink-muted);padding:8px 0 2px}
+.qa-item{border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;margin:6px 0;background:var(--surface)}
+.qa-item.on{border-color:var(--accent);background:var(--surface-2)}
+.qa-top{display:flex;gap:8px;align-items:flex-start}
+.qa-q{font-size:12.5px;line-height:1.45;flex:1}
+.qa-rule{border:none;background:none;cursor:pointer;color:var(--ink-muted);font-size:14px;line-height:1;padding:2px 4px;border-radius:4px}
+.qa-rule:hover{color:var(--accent);background:var(--surface-3)}
+.qa-ans{display:flex;gap:6px;align-items:flex-start;margin-top:6px}
+.qa-ans textarea{flex:1;min-height:40px;margin-top:0;font-size:12.5px}
+#cf-regla-form input,#cf-regla-form textarea{width:100%}
+#reglas-panel .regla-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;background:var(--surface)}
 .repregunta{font-size:12.5px;margin:5px 0;padding:6px 10px;border-left:2px solid var(--capa-c);background:var(--surface-2);border-radius:4px;cursor:pointer}
 .repregunta:hover{background:var(--surface-3)}
 .repregunta small{color:var(--ink-muted);font-size:11px}
@@ -425,9 +448,13 @@ h2.sect{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(-
     </div>
     <div class="row" style="margin:10px 0 16px">
       <input id="consultantes-q" type="search" placeholder="Buscar por alias, síntoma u órgano…" style="max-width:380px">
-      <button class="btn btn-sm btn-ghost" id="btn-export-consultantes">Exportar</button>
+      <button class="btn btn-sm btn-ghost" id="btn-export-consultantes">Exportar fichas</button>
       <label class="btn btn-sm btn-ghost" style="cursor:pointer">Importar<input type="file" id="import-consultantes" accept=".json" style="display:none"></label>
+      <button class="btn btn-sm" id="btn-backup" title="Descarga TODO: fichas, sueños, reglas y diccionario propio">⤓ Backup completo</button>
+      <button class="btn btn-sm btn-ghost" id="btn-reglas" title="Reglas propias que alimentan las preguntas sugeridas">Mis reglas <span id="reglas-count"></span></button>
+      <span class="small muted" id="backup-hint" style="font-size:11px"></span>
     </div>
+    <div id="reglas-panel" style="display:none;margin-bottom:16px"></div>
     <div id="consultantes-list"></div>
     <div id="consultante-form-wrap" style="display:none;margin-top:18px">
       <div class="card-ficha" style="padding:18px 20px">
@@ -461,6 +488,18 @@ h2.sect{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(-
             <button type="button" class="btn btn-sm" id="cf-add-sesion">+ Sesión</button>
           </div>
           <div id="cf-sesiones-list" style="margin-top:8px"></div>
+          <div id="cf-regla-form" style="display:none;margin-top:10px;padding:10px 12px;border:1px dashed var(--accent);border-radius:var(--r-sm);background:var(--surface-2)">
+            <div class="small" style="color:var(--accent);margin-bottom:6px">Guardar esta pregunta como regla</div>
+            <label class="sesion-label" style="margin-top:0">Cuando el consultante diga…</label>
+            <input id="regla-disparador" placeholder="Ej: sacrificio, pueblo, culpa por irse">
+            <label class="sesion-label">Preguntar</label>
+            <textarea id="regla-pregunta" rows="2"></textarea>
+            <div class="row" style="margin-top:8px">
+              <button class="btn btn-sm btn-primary" id="regla-guardar">Guardar regla</button>
+              <button class="btn btn-sm btn-ghost" id="regla-cancelar">Cancelar</button>
+              <span class="small muted" style="font-size:11px">Se guarda en este navegador y aparece sola la próxima vez.</span>
+            </div>
+          </div>
   <div id="cf-grabacion-wrap" style="margin-top:12px;padding:10px;border:1px dashed var(--border);border-radius:var(--r-sm);background:var(--surface)"><div class="row" style="justify-content:space-between;align-items:center"><span class="small" style="color:var(--ink-muted)">Grabación de la sesión (requiere consentimiento)</span><button type="button" class="btn btn-sm" id="cf-grabar" style="background:var(--danger-soft);border-color:var(--danger);color:var(--danger)">● Grabar conversación</button></div><div id="cf-grabacion-status" class="small muted" style="margin-top:6px;display:none"></div><audio id="cf-audio-playback" controls style="width:100%;margin-top:8px;display:none"></audio></div>
         </div>
         <div id="cf-guia-wrap" style="margin-top:16px">
@@ -523,6 +562,17 @@ h2.sect{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(-
     <h1 class="vtitle">Guía de consulta</h1>
     <p class="vsub">Exploración en 5 fases — sin cuestionario rígido, sin imponer interpretaciones.</p>
     <div id="fases"></div>
+    <div style="margin-top:22px">
+      <h2 class="sect">Casuística — patrones con preguntas</h2>
+      <p class="vsub">Formas típicas de presentación, con las preguntas que suelen abrir. Tocá una para llevarla a la fase. Hipótesis, no diagnósticos.</p>
+      <div id="casuistica"></div>
+    </div>
+    <div style="margin-top:22px">
+      <h2 class="sect">Banco psicoanalítico — preguntas PSI</h2>
+      <p class="vsub">Freud · Lacan · Klein · Winnicott · Green + Sellam transgeneracional y duelo. Tocá fase para llevarla a tus notas. Hipótesis, no diagnósticos.</p>
+      <div class="row" id="banco-filtros" style="gap:6px;flex-wrap:wrap;margin:8px 0"></div>
+      <div id="banco-psi"></div>
+    </div>
     <div class="row" style="margin-top:18px">
       <button class="btn btn-primary" id="btn-gen-resumen">Generar resumen</button>
       <button class="btn" id="btn-guardar-caso">Guardar como caso</button>
@@ -614,8 +664,8 @@ const DB = {
  "meta": {
   "version": 2,
   "generado": "2026-08-25",
-  "nota_metodologica": "Capa A: asociaciones 'teoria_sellam' de fuentes citadas (entrevista La Vanguardia 2013 vía desarrolloconsciente.com + réplica verificada enpositivo.com; libros verificados, ed. Bérangel). Capa B ('observacion_clinica'): casuística y método dictado por el profesor en clases (transcripciones WisprFlow 08-09/08/26 + nota 'por vos voy a sufrir', ver carpeta transcripciones/) — material docente vivo, no bibliografía canónica. Verificación 2026-08-25 vía búsqueda Exa: Tomo 13 Bérangel (páncreas) confirmado; rodilla-sumisión corroborada por docente de línea Sellam. WhatsApp BioConexion 2025 (Vero/Adrián, 261 intervenciones, 97 audios transcriptos Whisper) aporta 4 asociaciones nuevas de estómago/ojos/vesícula/boca. Las 'NO VERIFICADO' son conocimiento difuso del ecosistema SIN fuente puntual: usar solo como pista.\n\n2026-08-25 — Confirmación de Julio: las notas de clase (Caso 2) citan explícitamente a Hamer (NMG), Sellam, V. Frankl y Laura Gutman; autores verificados y añadidos como referencias B20-B23. Las 7 asociaciones nuevas de Caso 2 se cargan en capa 'observacion_clinica' (casuística), NO en teoría Sellam.\n\n2026-08-30: +441p Sellam (proyecto sentido 7p, desordenes amorosos 33p, transgeneracional 117p San Cugat, yaciente II 230p, osteo 15/39p) — merge estructurado 40+20+38 asociaciones, 8+13+6 conceptos, 18+15 triggers embudo, B27-B28.\n\n2026-09-12: +222 asociaciones HOUSE-001..222 (capa 'ficcion_serie', 177 capítulos Dr. House, lectura órgano→conflicto según cuadernos Caso 2/Clavo/Exola/05-04) — personajes FICTICIOS, solo pedagógico, chip 'Sin verificar'.",
-  "integrado": "2026-10-11T11:32:53"
+  "nota_metodologica": "Capa A: asociaciones 'teoria_sellam' de fuentes citadas (entrevista La Vanguardia 2013 vía desarrolloconsciente.com + réplica verificada enpositivo.com; libros verificados, ed. Bérangel). Capa B ('observacion_clinica'): casuística y método dictado por el profesor en clases (transcripciones WisprFlow 08-09/08/26 + nota 'por vos voy a sufrir', ver carpeta transcripciones/) — material docente vivo, no bibliografía canónica. Verificación 2026-08-25 vía búsqueda Exa: Tomo 13 Bérangel (páncreas) confirmado; rodilla-sumisión corroborada por docente de línea Sellam. WhatsApp BioConexion 2025 (Vero/Adrián, 261 intervenciones, 97 audios transcriptos Whisper) aporta 4 asociaciones nuevas de estómago/ojos/vesícula/boca. Las 'NO VERIFICADO' son conocimiento difuso del ecosistema SIN fuente puntual: usar solo como pista.\n\n2026-08-25 — Confirmación de Julio: las notas de clase (Caso 2) citan explícitamente a Hamer (NMG), Sellam, V. Frankl y Laura Gutman; autores verificados y añadidos como referencias B20-B23. Las 7 asociaciones nuevas de Caso 2 se cargan en capa 'observacion_clinica' (casuística), NO en teoría Sellam.\n\n2026-08-30: +441p Sellam (proyecto sentido 7p, desordenes amorosos 33p, transgeneracional 117p San Cugat, yaciente II 230p, osteo 15/39p) — merge estructurado 40+20+38 asociaciones, 8+13+6 conceptos, 18+15 triggers embudo, B27-B28.\n\n2026-09-12: +222 asociaciones HOUSE-001..222 (capa 'ficcion_serie', 177 capítulos Dr. House, lectura órgano→conflicto según cuadernos Caso 2/Clavo/Exola/05-04) — personajes FICTICIOS, solo pedagógico, chip 'Sin verificar'.\n\n2026-10-14: +B53 Vilanova (recopilación C), B54 Tratado Postgrado, B55 Sellam 4º, B56 Corbera intro; 12 conceptos modelo (sentido/bifasicidad/capas/programante/tríada/3 libros/flor-árbol/didáctica/cualidades/inconsciente/microbios/ciclos); 3 órganos nuevos (ovarios, sangre, suprarrenales) + keywords Vilanova en 22 órganos; 19 asociaciones nuevas A208-A226 (Tratado/Sellam4/Corbera/Vilanova como referencia_teorica, honesto capa C); banco_preguntas_psico 42 (PSI-01..42 desde NotebookLM B31-B52) + 6 punteros en guía fases 3 y 5 + 6 triggers embudo.",
+  "integrado": "2026-11-13T08:36:56"
  },
  "bibliografia": [
   {
@@ -1197,6 +1247,54 @@ const DB = {
    "notes": "Fuente NotebookLM 'Ensayos'. Formación del síntoma, ganancia secundaria, neurosis vs conflicto actual. Ver bibliografia/notebooklm_neurosis_ganancia.md.",
    "verified": true,
    "group": "psicoanalisis"
+  },
+  {
+   "reference_id": "B53",
+   "author": "Joan Marc Vilanova i Pujó",
+   "year": null,
+   "title": "Diccionario de Biodescodificación (recopilación 747p: Corbera + Sellam + Fleche + Hamer + Hay + Martel + Bourbeau)",
+   "type": "diccionario",
+   "publisher": "recopilación abierta (pdf abierto)",
+   "url": null,
+   "notes": "Archivo bibliografia/diccionario-de-biodescodificacion-joan-marc-vilanova-i-pujo-11364.pdf + diccionario_vilanova.txt (1.6MB). Aclaración del autor: herramienta para buscar/comparar, NO sustituye terapia ni formación. Incluye Protocolos Bio p.561, Manual PNL p.585, Anatomía p.725, Apéndice Lise Bourbeau. Uso en app: capa C / referencia_teorica, solo pista; verificar contra Sellam antes de citar como teoría.",
+   "verified": false,
+   "group": "referencia"
+  },
+  {
+   "reference_id": "B54",
+   "author": "VV.AA. (escuela biodescodificación)",
+   "year": null,
+   "title": "Ampliación del Tratado de Biodescodificación — Curso Post-Grado 1",
+   "type": "curso",
+   "publisher": "transcripción",
+   "url": null,
+   "notes": "Archivo bibliografia/ampliacion_tratado_postgrado.txt + PDF Scribd. Sumario: sentido biológico (Hamer/Lipton), mamas 2a etapa, mesodermo nuevo + osteo-articular, ectodermo, microbios, cerebro, medicamentos y fases, autoinmunes, embarazo, proyecto/sentido, ciclos biológicos memorizados. Uso: red conceptual (capas, bifasicidad) + constructor.",
+   "verified": false,
+   "group": "referencia"
+  },
+  {
+   "reference_id": "B55",
+   "author": "Salomon Sellam",
+   "year": 2009,
+   "title": "Biodescodificación 4º seminario — Transgeneracional (27/03/09, 48p)",
+   "type": "curso",
+   "publisher": "transcripción",
+   "url": null,
+   "notes": "Archivo bibliografia/sellam_cuarto_seminario.txt + PDF. Claves: Biodecodage es teoría, la práctica son técnicas; alergias-flor (90% cura con conciencia) vs cáncer/crónico-árbol; terapia didáctica obligatoria; nomenclatura, círculo temporal, yaciente. Uso: refina alergias + transgeneracional.",
+   "verified": false,
+   "group": "modelo_sellam"
+  },
+  {
+   "reference_id": "B56",
+   "author": "Enric Corbera (Lic.)",
+   "year": null,
+   "title": "Biodescodificación — Seminario de Introducción (Instituto Español de Biodescodificación)",
+   "type": "curso",
+   "publisher": "Instituto Español de Biodescodificación",
+   "url": null,
+   "notes": "Archivo bibliografia/corbera_intro_seminario.txt + PDF. Historia Hamer→Fréchet/Sabbah→Erickson→Sellam (Gisant)→Corbera; 3 libros emocionales; triada biológica, programante/desencadenante/estructurante, 4 etapas, fases, cualidades del terapeuta, inconsciente biológico. Uso: marco histórico + guía 3 tiempos.",
+   "verified": false,
+   "group": "complementaria"
   }
  ],
  "organs": [
@@ -1212,14 +1310,22 @@ const DB = {
     "vitiligo",
     "acné",
     "erupción",
-    "sarpullido"
+    "sarpullido",
+    "alergia piel",
+    "eccema codo",
+    "dermis",
+    "corion",
+    "escamas",
+    "picazón"
    ],
    "associated_concepts": [
     "contacto-materno",
     "separacion",
     "proteccion",
     "vinculo-paterno",
-    "transgeneracional"
+    "transgeneracional",
+    "alergia-flor-arbol",
+    "sentido-biologico"
    ]
   },
   {
@@ -1234,7 +1340,14 @@ const DB = {
     "tos",
     "neumonía",
     "tuberculosis",
-    "pleura"
+    "pleura",
+    "alvéolos",
+    "adenocarcinoma bronquioalveolar",
+    "bronquios",
+    "bronquitis crónica",
+    "enfisema",
+    "ahogos",
+    "apnea sueño"
    ],
    "associated_concepts": [
     "separacion",
@@ -1242,7 +1355,9 @@ const DB = {
     "miedo",
     "rechazo",
     "proyecto-sentido",
-    "transgeneracional"
+    "transgeneracional",
+    "bifasicidad",
+    "capas-embrionarias"
    ]
   },
   {
@@ -1254,7 +1369,13 @@ const DB = {
     "palpitaciones",
     "hipertensión",
     "arritmia",
-    "infarto"
+    "infarto",
+    "hipertensión arterial",
+    "angina pecho",
+    "endocardio",
+    "arterias",
+    "taquicardia",
+    "bradicardia"
    ],
    "associated_concepts": [
     "duelo",
@@ -1262,7 +1383,8 @@ const DB = {
     "abandono",
     "desvalorizacion",
     "territorio",
-    "transgeneracional"
+    "transgeneracional",
+    "bifasicidad"
    ]
   },
   {
@@ -1273,11 +1395,14 @@ const DB = {
    "keywords": [
     "hepatitis",
     "colesterol",
-    "hígado graso"
+    "hígado graso",
+    "conducto biliar",
+    "cálculos biliares"
    ],
    "associated_concepts": [
     "ira",
-    "injusticia"
+    "injusticia",
+    "sentido-biologico"
    ]
   },
   {
@@ -1304,12 +1429,18 @@ const DB = {
     "úlcera",
     "reflujo",
     "dispepsia",
-    "náuseas"
+    "náuseas",
+    "acidez estómago",
+    "bulbo duodenal",
+    "duodeno",
+    "aerofagia",
+    "eructos"
    ],
    "associated_concepts": [
     "nutricion",
     "ira",
-    "territorio"
+    "territorio",
+    "bifasicidad"
    ]
   },
   {
@@ -1320,13 +1451,15 @@ const DB = {
    "keywords": [
     "diabetes",
     "pancreatitis",
-    "hipoglucemia"
+    "hipoglucemia",
+    "conductos intrapancreáticos"
    ],
    "associated_concepts": [
     "nutricion",
     "desvalorizacion",
     "traicion",
-    "transgeneracional"
+    "transgeneracional",
+    "sentido-biologico"
    ]
   },
   {
@@ -1348,12 +1481,16 @@ const DB = {
    "keywords": [
     "insuficiencia renal",
     "retención de líquidos",
-    "cálculos renales"
+    "cálculos renales",
+    "cólico nefrítico",
+    "cálculos",
+    "retención"
    ],
    "associated_concepts": [
     "miedo",
     "territorio",
-    "hijo-programa"
+    "hijo-programa",
+    "tres-libros"
    ]
   },
   {
@@ -1363,7 +1500,9 @@ const DB = {
    "biological_function": "Reserva y liberación controlada de la orina.",
    "keywords": [
     "cistitis",
-    "incontinencia"
+    "incontinencia",
+    "enuresis",
+    "bufeta"
    ],
    "associated_concepts": [
     "culpa",
@@ -1396,7 +1535,12 @@ const DB = {
     "estreñimiento",
     "diarrea",
     "divertículos",
-    "colon irritable"
+    "colon irritable",
+    "cáncer colon",
+    "colitis ulcerosa",
+    "crohn",
+    "divertículo",
+    "pólipos"
    ],
    "associated_concepts": [
     "territorio",
@@ -1404,7 +1548,8 @@ const DB = {
     "ira",
     "humillacion",
     "identidad",
-    "control"
+    "control",
+    "capas-embrionarias"
    ]
   },
   {
@@ -1415,7 +1560,14 @@ const DB = {
    "keywords": [
     "mioma",
     "próstata inflamada",
-    "endometriosis"
+    "endometriosis",
+    "cuello útero",
+    "endometrio",
+    "ovario",
+    "próstata",
+    "escroto",
+    "amenorrea",
+    "dolores menstruales"
    ],
    "associated_concepts": [
     "identidad",
@@ -1424,7 +1576,9 @@ const DB = {
     "incesto-simbolico",
     "transgeneracional",
     "arquetipo-sexual",
-    "reparacion"
+    "reparacion",
+    "tres-libros",
+    "ciclos-memorizados"
    ]
   },
   {
@@ -1436,10 +1590,15 @@ const DB = {
     "mastosis",
     "quiste",
     "nódulo",
-    "mastitis"
+    "mastitis",
+    "mama exterior",
+    "mama interior",
+    "conductos"
    ],
    "associated_concepts": [
-    "nutricion"
+    "nutricion",
+    "capas-embrionarias",
+    "tres-libros"
    ]
   },
   {
@@ -1451,13 +1610,16 @@ const DB = {
     "hipotiroidismo",
     "hipertiroidismo",
     "bocio",
-    "nódulo tiroideo"
+    "nódulo tiroideo",
+    "hashimoto",
+    "nódulos múltiples"
    ],
    "associated_concepts": [
     "expresion",
     "vinculo-paterno",
     "desvalorizacion",
-    "parto-programa"
+    "parto-programa",
+    "tres-libros"
    ]
   },
   {
@@ -1469,11 +1631,19 @@ const DB = {
     "alergias",
     "autoinmune",
     "infecciones repetidas",
-    "leucemia"
+    "leucemia",
+    "enfermedades autoinmunes",
+    "alergia polen",
+    "alergia leche",
+    "alergia sol",
+    "intolerancia gluten"
    ],
    "associated_concepts": [
     "miedo",
-    "identidad"
+    "identidad",
+    "alergia-flor-arbol",
+    "bifasicidad",
+    "microbios-reparacion"
    ]
   },
   {
@@ -1486,7 +1656,20 @@ const DB = {
     "osteoporosis",
     "artritis",
     "fibromialgia",
-    "fracturas"
+    "fracturas",
+    "tejido óseo",
+    "descalcificación",
+    "tendón",
+    "ligamento",
+    "cartílago",
+    "cápsula articular",
+    "aponeurosis",
+    "artrosis cervical",
+    "artrosis rodilla",
+    "cadera",
+    "ciática",
+    "escoliosis",
+    "lumbalgia"
    ],
    "associated_concepts": [
     "orden-jerarquico",
@@ -1496,7 +1679,9 @@ const DB = {
     "proyecto-sentido",
     "secreto-familiar",
     "desvalorizacion",
-    "mineral-ca-mg"
+    "mineral-ca-mg",
+    "capas-embrionarias",
+    "conflicto-programante"
    ]
   },
   {
@@ -1509,13 +1694,21 @@ const DB = {
     "ciática",
     "cervicalgia",
     "escoliosis",
-    "hernia de disco"
+    "hernia de disco",
+    "disco intervertebral",
+    "vértebra",
+    "dorsal",
+    "lumbar",
+    "cervical",
+    "cóccix",
+    "cifosis"
    ],
    "associated_concepts": [
     "desvalorizacion",
     "expresion",
     "pareja",
-    "transgeneracional"
+    "transgeneracional",
+    "conflicto-programante"
    ]
   },
   {
@@ -1526,11 +1719,14 @@ const DB = {
    "keywords": [
     "contracturas",
     "distrofia",
-    "calambres"
+    "calambres",
+    "distrofia muscular",
+    "desvalorización + impotencia"
    ],
    "associated_concepts": [
     "desvalorizacion",
-    "impotencia"
+    "impotencia",
+    "sentido-biologico"
    ]
   },
   {
@@ -1558,7 +1754,10 @@ const DB = {
     "caries",
     "bruxismo",
     "gingivitis",
-    "amigdalas"
+    "amigdalas",
+    "aftas",
+    "encías sangrantes",
+    "dentina"
    ],
    "associated_concepts": [
     "contacto-materno",
@@ -1574,7 +1773,11 @@ const DB = {
     "miopía",
     "hipermetropía",
     "conjuntivitis",
-    "cataratas"
+    "cataratas",
+    "astigmatismo",
+    "córnea",
+    "cristalino",
+    "daltonismo"
    ],
    "associated_concepts": [
     "deseo",
@@ -1590,7 +1793,8 @@ const DB = {
     "otitis",
     "sordera",
     "acúfenos",
-    "vértigo"
+    "vértigo",
+    "audición pérdida"
    ],
    "associated_concepts": [
     "miedo"
@@ -1605,7 +1809,8 @@ const DB = {
     "sinusitis",
     "rinitis",
     "poliposis",
-    "epistaxis"
+    "epistaxis",
+    "catarro"
    ],
    "associated_concepts": [
     "expresion",
@@ -1622,7 +1827,12 @@ const DB = {
     "migraña",
     "mareo",
     "insomnio",
-    "ansiedad"
+    "ansiedad",
+    "cefaleas",
+    "alzheimer",
+    "amnesia",
+    "epilepsia",
+    "tumor cerebral"
    ],
    "associated_concepts": [
     "transgeneracional",
@@ -1632,7 +1842,9 @@ const DB = {
     "inexistencia",
     "ciclo-biologico",
     "memoria-selectiva",
-    "control"
+    "control",
+    "ciclos-memorizados",
+    "bifasicidad"
    ]
   },
   {
@@ -1643,7 +1855,9 @@ const DB = {
    "keywords": [
     "sobrepeso",
     "obesidad",
-    "adiposidad"
+    "adiposidad",
+    "celulitis",
+    "cartucheras"
    ],
    "associated_concepts": [
     "dinero",
@@ -1653,7 +1867,9 @@ const DB = {
     "parto-programa",
     "transgeneracional",
     "hijo-programa",
-    "gemelo-perdido"
+    "gemelo-perdido",
+    "sentido-biologico",
+    "conflicto-programante"
    ]
   },
   {
@@ -1667,6 +1883,60 @@ const DB = {
    ],
    "associated_concepts": [
     "nutricion"
+   ]
+  },
+  {
+   "organ_id": "ovarios",
+   "name": "Ovarios",
+   "system": "reproductor",
+   "biological_function": "Producir óvulos y hormonas; creatividad y linaje femenino.",
+   "keywords": [
+    "quiste ovario",
+    "dolor ovárico",
+    "amenorrea",
+    "endometriosis"
+   ],
+   "associated_concepts": [
+    "tres-libros",
+    "transgeneracional",
+    "proyecto-sentido",
+    "ciclo-reparador"
+   ]
+  },
+  {
+   "organ_id": "sangre",
+   "name": "Sangre y sistema hematológico",
+   "system": "circulatorio",
+   "biological_function": "Transporte, defensa y coagulación; memoria circulante del clan.",
+   "keywords": [
+    "anemia",
+    "leucemia",
+    "coagulación",
+    "hipertensión arterial",
+    "capilares"
+   ],
+   "associated_concepts": [
+    "transgeneracional",
+    "desvalorizacion",
+    "bifasicidad"
+   ]
+  },
+  {
+   "organ_id": "suprarrenales",
+   "name": "Suprarrenales",
+   "system": "endocrino",
+   "biological_function": "Cortisol/adrenalina: respuesta a estrés vital y dirección.",
+   "keywords": [
+    "cushing",
+    "addison",
+    "cortisona",
+    "agotamiento",
+    "burnout"
+   ],
+   "associated_concepts": [
+    "miedo",
+    "estres",
+    "territorio"
    ]
   }
  ],
@@ -3427,6 +3697,143 @@ const DB = {
     "eludir"
    ],
    "description": "Refugio en la enfermedad que alivia hoy y fija mañana; cuesta energía y prolonga padecer. Fundamento de '¿qué beneficio te da?'. (B52)"
+  },
+  {
+   "concept_id": "sentido-biologico",
+   "concept": "Sentido biológico",
+   "category": "modelo",
+   "synonyms": [
+    "adaptación",
+    "programa especial",
+    "supervivencia",
+    "inteligencia celular"
+   ],
+   "description": "Hamer (vía Tratado B54 + Corbera B56): la enfermedad como programa especial con sentido biológico ante estrés intolerable; adaptación memorizada (Lipton: membrana como cerebro celular). Preguntar función exacta del tejido."
+  },
+  {
+   "concept_id": "bifasicidad",
+   "concept": "Bifasicidad simpaticotonía / vagotonía",
+   "category": "modelo",
+   "synonyms": [
+    "fase activa",
+    "fase reparación",
+    "inflamación",
+    "edema"
+   ],
+   "description": "Tratado B54 + Corbera B56: activo = estrés simpaticotónico; resolución = inflamación/edema/dolor vagotónico. Ubicar etapa desactiva conflicto de diagnóstico (inflamación = recuperación)."
+  },
+  {
+   "concept_id": "capas-embrionarias",
+   "concept": "4 capas embrionarias",
+   "category": "modelo",
+   "synonyms": [
+    "endodermo",
+    "mesodermo antiguo",
+    "mesodermo nuevo",
+    "ectodermo"
+   ],
+   "description": "Corbera B56 + Diccionario B35: endodermo-supervivencia (pedazo), mesodermo antiguo-protección, mesodermo nuevo-valor (desvalorización), ectodermo-relación (separación). Encuadra el conflicto."
+  },
+  {
+   "concept_id": "conflicto-programante",
+   "concept": "Conflicto programante vs desencadenante",
+   "category": "modelo",
+   "synonyms": [
+    "programante",
+    "desencadenante",
+    "estructurante",
+    "bio-shock"
+   ],
+   "description": "Corbera B56: programante (historia/genealogía, a veces estructurante temprano) + desencadenante coyuntural (bio-shock actual). Un síntoma puede tener varios resentires."
+  },
+  {
+   "concept_id": "triada-biologica",
+   "concept": "Tríada biológica",
+   "category": "modelo",
+   "synonyms": [
+    "psique-cerebro-órgano",
+    "DHS",
+    "SBS"
+   ],
+   "description": "Corbera B56 (de Hamer): psique-cerebro-órgano sincrónicos. Genealogía del modelo, no determinismo (ver B26 multifactorial)."
+  },
+  {
+   "concept_id": "tres-libros",
+   "concept": "Tres libros emocionales",
+   "category": "modelo",
+   "synonyms": [
+    "vida actual",
+    "proyecto sentido",
+    "transgeneracional"
+   ],
+   "description": "Corbera B56: 1) nacimiento-hoy, 2) vida intrauterina (proyecto/sentido), 3) transgeneracional. Preguntar los 3 tiempos."
+  },
+  {
+   "concept_id": "alergia-flor-arbol",
+   "concept": "Alergia flor vs árbol",
+   "category": "clínica",
+   "synonyms": [
+    "alergia",
+    "flor",
+    "árbol",
+    "choque"
+   ],
+   "description": "Sellam 4º B55: alergias-flor (raíces poco profundas, 90% mejoría con conciencia) vs graves-crónicas-árbol (cáncer). No tratar un cáncer como flor."
+  },
+  {
+   "concept_id": "terapia-didactica",
+   "concept": "Terapia didáctica del terapeuta",
+   "category": "terapéutica",
+   "synonyms": [
+    "propia terapia",
+    "práctica intensiva",
+    "análisis didáctico"
+   ],
+   "description": "Sellam B55: como en psicoanálisis, el terapeuta debe pasar por terapia/paciente. Obligatorio."
+  },
+  {
+   "concept_id": "cualidades-terapeuta",
+   "concept": "Cualidades del terapeuta",
+   "category": "terapéutica",
+   "synonyms": [
+    "escucha",
+    "holding",
+    "abstinencia",
+    "no indicar"
+   ],
+   "description": "Corbera B56 p.5 + Winnicott/Lacan: escucha sin prejuicios, no responder desde el yo, abrir sin indicar, sostener sin apurar."
+  },
+  {
+   "concept_id": "inconsciente-biologico",
+   "concept": "Inconsciente biológico",
+   "category": "modelo",
+   "synonyms": [
+    "biológico",
+    "supervivencia",
+    "adaptación"
+   ],
+   "description": "Corbera B56 p.6-7: el síntoma es adaptación biológica de supervivencia; inconsciente sin tiempo, literal. El resentir manda, no el relato."
+  },
+  {
+   "concept_id": "microbios-reparacion",
+   "concept": "Microbios en reparación",
+   "category": "modelo",
+   "synonyms": [
+    "microbios",
+    "fase vagotónica"
+   ],
+   "description": "Tratado B54: en reparación los microbios asisten (no atacan). Reencuadra infección y medicamentos por fases."
+  },
+  {
+   "concept_id": "ciclos-memorizados",
+   "concept": "Ciclos biológicos celulares memorizados",
+   "category": "tiempo",
+   "synonyms": [
+    "ciclo memorizado",
+    "aniversario",
+    "doble ciclo"
+   ],
+   "description": "Tratado B54 + B32: repetición cíclica celular y síndrome aniversario. Afina ciclo-biologico y yaciente."
   }
  ],
  "associations": [
@@ -13163,6 +13570,381 @@ const DB = {
     "¿Qué beneficio te da estar así?",
     "¿Qué eludís con tu síntoma?"
    ]
+  },
+  {
+   "source_type": "concept",
+   "source_id": "sentido-biologico",
+   "target_type": "organ",
+   "target_id": "tejido-adiposo",
+   "relationship_type": "marco_interpretativo",
+   "description": "Sentido biológico de la grasa (Tratado B54 p.9-10 + Sellam B04): reserva y protección ante inseguridad/carencia; el tejido adiposo como almacén arcaico. Preguntar qué inseguridad exige stock.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado Postgrado (B54); Sellam Sobrepeso (B04)",
+   "tags": [
+    "sentido biológico",
+    "grasa",
+    "reserva"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué inseguridad te obliga a guardar reserva?",
+    "¿Para qué época de carencia estás stockeando?"
+   ],
+   "association_id": "A208"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "capas-embrionarias",
+   "target_type": "organ",
+   "target_id": "senos",
+   "relationship_type": "marco_interpretativo",
+   "description": "Mamas 2a etapa, mesodermo cerebro antiguo (Tratado B54): exterior (protección del nido) vs interior (nutrición del nido). Ubicar si el conflicto es de protección o de nutrición define la pregunta.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54) cap. mamas",
+   "tags": [
+    "mamas",
+    "nido",
+    "capas"
+   ],
+   "sugerencias_preguntas": [
+    "¿Es proteger el nido o nutrir el nido?",
+    "¿Qué pasó en el nido 30-60 días antes?"
+   ],
+   "association_id": "A209"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "capas-embrionarias",
+   "target_type": "organ",
+   "target_id": "huesos-articulaciones",
+   "relationship_type": "marco_interpretativo",
+   "description": "Mesodermo nuevo (Tratado B54 p.7-15): hueso = desvalorización; matices: tendón = desvalorización en presente, cartílago/cápsula/aponeurosis/ligamento = desvalorización + protección. Precisión quirúrgica para localizar.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54) mesodermo nuevo + osteo",
+   "tags": [
+    "hueso",
+    "desvalorización",
+    "protección"
+   ],
+   "sugerencias_preguntas": [
+    "¿En qué sentís que no valés y además necesitás protegerte?",
+    "¿Desvalorización de hoy o de siempre?"
+   ],
+   "association_id": "A210"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "bifasicidad",
+   "target_type": "organ",
+   "target_id": "sistema-inmune",
+   "relationship_type": "marco_interpretativo",
+   "description": "Bifasicidad (Tratado B54 + Corbera B56): inflamación/edema/dolor = fase de reparación vagotónica, no agravamiento. Explicarlo desactiva el conflicto de diagnóstico en alergias y autoinmunes.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54); Corbera fases (B56)",
+   "tags": [
+    "bifasicidad",
+    "inflamación",
+    "autoinmune"
+   ],
+   "sugerencias_preguntas": [
+    "¿Empeoró al resolver el conflicto? Entonces es reparación.",
+    "¿Qué conflicto se resolvió justo antes de la inflamación?"
+   ],
+   "association_id": "A211"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "microbios-reparacion",
+   "target_type": "organ",
+   "target_id": "pulmones",
+   "relationship_type": "marco_interpretativo",
+   "description": "Microbios como aliados en reparación (Tratado B54 cap. microbios): bronquitis/tuberculosis en fase de resolución asisten al tejido. No leer infección como ataque.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54) microbios",
+   "tags": [
+    "microbios",
+    "bronquios",
+    "reparación"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué se estaba reparando cuando apareció la infección?",
+    "¿Qué alivio coincidió con los síntomas?"
+   ],
+   "association_id": "A212"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "conflicto-programante",
+   "target_type": "organ",
+   "target_id": "tejido-adiposo",
+   "relationship_type": "marco_interpretativo",
+   "description": "Un síntoma = varios resentires (Corbera B56 vs Hamer determinista): programante (historia/genealogía) + desencadenante (bio-shock actual). Sobrepeso persistente exige rastrear ambos, no solo la dieta de hoy.",
+   "evidence_level": "observacion_clinica",
+   "source_reference": "Corbera intro (B56) diferencias Hamer",
+   "tags": [
+    "programante",
+    "sobrepeso"
+   ],
+   "sugerencias_preguntas": [
+    "¿Cuándo empezó el peso y qué programó antes?",
+    "¿Qué historia familiar engorda con vos?"
+   ],
+   "association_id": "A213"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "tres-libros",
+   "target_type": "organ",
+   "target_id": "rinones",
+   "relationship_type": "marco_interpretativo",
+   "description": "Tres libros (Corbera B56): preguntar siempre vida actual + útero (proyecto/sentido) + transgeneracional. Riñón (líquidos/miedo) típico de programante gestacional.",
+   "evidence_level": "observacion_clinica",
+   "source_reference": "Corbera intro (B56) tres libros",
+   "tags": [
+    "tres libros",
+    "riñón",
+    "proyecto sentido"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué vivía mamá embarazada de vos?",
+    "¿Qué miedo de hoy repite un miedo de entonces?"
+   ],
+   "association_id": "A214"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "inconsciente-biologico",
+   "target_type": "organ",
+   "target_id": "estomago",
+   "relationship_type": "marco_interpretativo",
+   "description": "Inconsciente biológico literal y sin tiempo (Corbera B56 p.6-7): el estómago digiere ideas; acidez/úlcera = pedazo que no pasa. Cortar el relato intelectual e ir al resentir somático.",
+   "evidence_level": "observacion_clinica",
+   "source_reference": "Corbera intro (B56) inconsciente biológico",
+   "tags": [
+    "estómago",
+    "resentir",
+    "digestión"
+   ],
+   "sugerencias_preguntas": [
+    "Cortá el porqué: ¿qué no digerís en el cuerpo ahora?",
+    "¿Qué pedazo te obligaron a tragar?"
+   ],
+   "association_id": "A215"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "triada-biologica",
+   "target_type": "organ",
+   "target_id": "cabeza-mente",
+   "relationship_type": "marco_interpretativo",
+   "description": "Tríada psique-cerebro-órgano (Corbera B56, de Hamer): todo síntoma tiene correlato en los tres niveles. Cefalea/migraña se lee en simultáneo, no solo como cabeza.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Corbera intro (B56) tríada",
+   "tags": [
+    "tríada",
+    "cabeza"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué pasaba en tu cabeza, tu vida y tu cuerpo al mismo tiempo?",
+    "¿Qué conflicto sincronizó los tres?"
+   ],
+   "association_id": "A216"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "ciclos-memorizados",
+   "target_type": "organ",
+   "target_id": "cabeza-mente",
+   "relationship_type": "marco_interpretativo",
+   "description": "Ciclos biológicos memorizados (Tratado B54 final): el cuerpo repite en ciclos celulares; cruzar con aniversario (B32) y edad parental. Pesadilla repetitiva cerca de aniversario = programa activo.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54) ciclos + Schützenberger (B32)",
+   "tags": [
+    "ciclos",
+    "aniversario"
+   ],
+   "sugerencias_preguntas": [
+    "¿Cada cuánto vuelve? ¿Qué cumple años con vos?",
+    "¿Qué edad tenían tus padres cuando naciste?"
+   ],
+   "association_id": "A217"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "alergia-flor-arbol",
+   "target_type": "organ",
+   "target_id": "sistema-inmune",
+   "relationship_type": "asociacion_clinica",
+   "description": "Alergias-flor: raíces poco profundas, 90% mejoría con toma de conciencia (Sellam 4º, ej. señor la fresa). Si es árbol (crónico/cáncer), no prometer flor: exige árbol genealógico completo.",
+   "evidence_level": "teoria_sellam",
+   "source_reference": "Sellam 4º seminario (B55)",
+   "tags": [
+    "alergia",
+    "flor",
+    "árbol"
+   ],
+   "sugerencias_preguntas": [
+    "¿Es flor (reciente, puntual) o árbol (crónico, familiar)?",
+    "Si es flor: ¿qué choque psíquico coincide con el primer contacto?"
+   ],
+   "association_id": "A218"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "alergia-flor-arbol",
+   "target_type": "organ",
+   "target_id": "piel",
+   "relationship_type": "asociacion_clinica",
+   "description": "Alergia en piel como flor (Sellam 4º): eccema/urticaria de aparición brusca ligada a separación/contacto. Conciencia del instante suele bastar; si recidiva, buscar árbol.",
+   "evidence_level": "teoria_sellam",
+   "source_reference": "Sellam 4º seminario (B55) + B02 piel",
+   "tags": [
+    "alergia piel",
+    "separación"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué contacto se rompió el día de la primera mancha?",
+    "¿Qué fresa (disparador) esconde qué escena?"
+   ],
+   "association_id": "A219"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "terapia-didactica",
+   "target_type": "organ",
+   "target_id": "cabeza-mente",
+   "relationship_type": "marco_interpretativo",
+   "description": "Sin terapia propia no hay terapeuta (Sellam 4º): pasar por paciente para no proyectar el propio árbol en el consultante. Encuadre ético antes que técnica.",
+   "evidence_level": "teoria_sellam",
+   "source_reference": "Sellam 4º seminario (B55)",
+   "tags": [
+    "encuadre",
+    "terapia didáctica"
+   ],
+   "sugerencias_preguntas": [
+    "¿Esto que me irrita del consultante, de qué árbol mío es?",
+    "¿Hice mi terapia de este tema?"
+   ],
+   "association_id": "A220"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "sentido-biologico",
+   "target_type": "organ",
+   "target_id": "pancreas",
+   "relationship_type": "asociacion_clinica",
+   "description": "Vilanova recopila (Corbera/Hamer): páncreas = dulzura de la vida + ignominia/traición; conductos intrapancreáticos en clave de enojo territorial. Pista C: contrastar con Tomo 13 Bérangel (B17) antes de afirmar.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Vilanova Diccionario (B53) + B17 Tomo 13",
+   "tags": [
+    "páncreas",
+    "dulzura",
+    "traición"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué dulzura te quitaron? ¿Qué traición no digerís?",
+    "¿Nostalgia de lo que pudo ser (Hay) o ignominia concreta?"
+   ],
+   "association_id": "A221"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "sentido-biologico",
+   "target_type": "organ",
+   "target_id": "ovarios",
+   "relationship_type": "asociacion_clinica",
+   "description": "Vilanova (de Corbera/Sellam): ovario = creatividad + linaje femenino herido; quiste = película dolorosa que se repite (Hay) + fidelidad al clan. Pista C: llevar al árbol (¿qué mujer no pudo crear/ser madre?).",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Vilanova (B53); Hay quistes (B30)",
+   "tags": [
+    "ovario",
+    "linaje",
+    "creatividad"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué mujer de tu clan no pudo crear o maternar?",
+    "¿Qué película vieja volvés a pasar?"
+   ],
+   "association_id": "A222"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "sentido-biologico",
+   "target_type": "organ",
+   "target_id": "sangre",
+   "relationship_type": "asociacion_clinica",
+   "description": "Vilanova: anemia = sí-pero / carencia de alegría (Hay) + desvalorización global; leucemia = desvalorización profunda del linaje. Pista C: preguntar alegría + linaje, no solo hierro.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Vilanova (B53); Hay anemia (B30)",
+   "tags": [
+    "anemia",
+    "alegría",
+    "linaje"
+   ],
+   "sugerencias_preguntas": [
+    "¿Dónde está tu sí-pero que bloquea la alegría?",
+    "¿Qué linaje sienten que no circula?"
+   ],
+   "association_id": "A223"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "bifasicidad",
+   "target_type": "organ",
+   "target_id": "corazon",
+   "relationship_type": "marco_interpretativo",
+   "description": "Tratado hipertensión arterial (B54 p.16-17) + bifasicidad: pico tensional en fase activa (territorio) vs reparación. No leer solo el número: leer fase + territorio invadido.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Ampliación Tratado (B54) hipertensión",
+   "tags": [
+    "hipertensión",
+    "territorio",
+    "fase"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué territorio te invadieron cuando subió?",
+    "¿Estás en pelea (activa) o en afloje (reparación)?"
+   ],
+   "association_id": "A224"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "capas-embrionarias",
+   "target_type": "organ",
+   "target_id": "colon",
+   "relationship_type": "marco_interpretativo",
+   "description": "Colon endodermo (pedazo/territorio): colitis/crohn/pólipos = guarrada territorial no eliminable. Vilanova detalla por tramo; pista C útil para afinar qué porción.",
+   "evidence_level": "referencia_teorica",
+   "source_reference": "Vilanova (B53) colon; Tratado endodermo (B54)",
+   "tags": [
+    "colon",
+    "territorio",
+    "guarrada"
+   ],
+   "sugerencias_preguntas": [
+    "¿Qué guarrada no podés soltar?",
+    "¿En qué tramo sentís el nudo?"
+   ],
+   "association_id": "A225"
+  },
+  {
+   "source_type": "concept",
+   "source_id": "cualidades-terapeuta",
+   "target_type": "organ",
+   "target_id": "cabeza-mente",
+   "relationship_type": "marco_interpretativo",
+   "description": "Cualidades del terapeuta (Corbera B56 p.5): presencia que no completa sentido, puntúa y corta (Lacan B43), sostiene (Winnicott B45). El truco no es explicar, es hacer resonar.",
+   "evidence_level": "observacion_clinica",
+   "source_reference": "Corbera (B56) + Lacan (B43) + Winnicott (B45)",
+   "tags": [
+    "encuadre",
+    "puntuación",
+    "holding"
+   ],
+   "sugerencias_preguntas": [
+    "¿Repetí su palabra exacta sin agregar sentido?",
+    "¿Corté la justificación a tiempo?"
+   ],
+   "association_id": "A226"
   }
  ],
  "guia_fases": [
@@ -13194,7 +13976,10 @@ const DB = {
     "Primer amor → 1° dolor, 1° experiencia sexual (consentida o no), relación con mamá/papá — historia personal y árbol (Exola p.16). ¿Cómo fue tu nacimiento?",
     "Marcas de intimidad (luz apagada, zonas vedadas, ascos): pista de abuso real o simbólico — no confrontar; la negación/blanco de memoria es protección psíquica (Caso 2 p.19-20).",
     "Herida-emoción asociada ahora: ¿qué defiende? Confianza≠control, enojo≃ofensa (mecanismo: límite→ofensa→enojo→aceptar/huir). Tristeza quieta→Depresión (pasado) vs Ansiedad (futuro). Eje miedo–carencia–deseo (Caso 2 p.4).",
-    "De los 5 heridas (rechazo, abandono, humillación, traición, injusticia): ¿cuál resuena? Cuerpo: rechazo→delgadez, abandono→flácido/bulimia, traición→cuerpo fuerte, injusticia→atlético (Brozo p.9-11)."
+    "De los 5 heridas (rechazo, abandono, humillación, traición, injusticia): ¿cuál resuena? Cuerpo: rechazo→delgadez, abandono→flácido/bulimia, traición→cuerpo fuerte, injusticia→atlético (Brozo p.9-11).",
+    "Banco PSI → duelo/melancolía (PSI-01 a 03): ¿mundo pobre o yo indigno? ¿reclamo rebotado?",
+    "Banco PSI → escucha (PSI-12 a 14, Lacan): repetir palabra exacta, resonar lapsus, cortar justificación.",
+    "Banco PSI → cuerpo (PSI-05 Green + PSI-20 Freud 1926): ¿frío/vacío dónde? ¿angustia con o sin motivo?"
    ]
   },
   {
@@ -13217,7 +14002,10 @@ const DB = {
     "Sanar una relación (si aplica): ¿se puede? ¿para qué quiero sanarla? Entender → definir conflicto → ¿qué le pido al otro? → ¿es alma gemela? → propongo y hago mi trabajo (Caso 2 p.9).",
     "Gestión: el enojo sostenido lo paga mi cuerpo (Brozo p.19). Felicidad = silencio interior + ausencia de emociones (tribunal vacío, cap_14). Amor = aceptación sin juicio (Exola p.11/15). Responsabilidad ≠ culpa — «el poder está en mí» (Caso 2 p.15).",
     "Duelo completo: negación → negociación → ira → tristeza → aceptación → reconstrucción — curva del duelo con dos estrategias (cap_11). Cortarlo = «siempre me pasa lo mismo». ¿No merezco / no existo / miedo a sufrir / reivindicación como macho? (cap_07) ¿Qué pregunta dejamos abierta?",
-    "Acción — ¿qué me propongo hacer? Propuesta (cap 15): mi vida / la pareja / juntos. Diálogo: «Yo me siento... Te propongo...» en lugar de «Vos...». Principio: no puedo dar lo que no tengo (cap 16-17) — propongo en lugar de reclamo y negocio arreglos."
+    "Acción — ¿qué me propongo hacer? Propuesta (cap 15): mi vida / la pareja / juntos. Diálogo: «Yo me siento... Te propongo...» en lugar de «Vos...». Principio: no puedo dar lo que no tengo (cap 16-17) — propongo en lugar de reclamo y negocio arreglos.",
+    "Banco PSI → ganancia/castigo (PSI-24/25): ¿beneficio del síntoma? ¿empeora tras mejorar?",
+    "Banco PSI → reparación (PSI-11 Klein + PSI-40 foja): ¿qué reparás hoy y a quién le cobrás la cuenta?",
+    "Banco PSI → tríada (PSI-28/30): ¿culpa difusa con falsa justificación? ¿reclamo o alteridad?"
    ]
   }
  ],
@@ -14850,6 +15638,60 @@ const DB = {
     "¿Qué beneficio te da el síntoma? Refugio que alivia hoy y fija mañana. (Freud/Adrián)",
     "¿Qué exigencia eludís estando así? ¿A quién le sirve tu padecer?"
    ]
+  },
+  {
+   "trigger": {
+    "concepto": "sentido-biologico"
+   },
+   "preguntas": [
+    "¿Qué función exacta cumple ese tejido? ¿Qué necesidad vital quedó insatisfecha? (B54/B56)",
+    "Cortá el relato: ¿frase somática no expresada? (resentir vs discurso)"
+   ]
+  },
+  {
+   "trigger": {
+    "concepto": "bifasicidad"
+   },
+   "preguntas": [
+    "¿Estás en estrés activo o en reparación (inflamación/dolor)? (B54)",
+    "¿Qué conflicto se resolvió justo antes de empeorar?"
+   ]
+  },
+  {
+   "trigger": {
+    "concepto": "alergia-flor-arbol"
+   },
+   "preguntas": [
+    "¿Flor (puntual, 90% conciencia) o árbol (crónico/familiar)? (B55)",
+    "Si es flor: ¿qué choque coincide con el primer contacto?"
+   ]
+  },
+  {
+   "trigger": {
+    "concepto": "tres-libros"
+   },
+   "preguntas": [
+    "¿Qué pasaba en tu vida actual, en tu gestación y en tu clan? (B56)",
+    "¿Para qué te quiso tener mamá? (proyecto sentido)"
+   ]
+  },
+  {
+   "trigger": {
+    "concepto": "conflicto-programante"
+   },
+   "preguntas": [
+    "¿Programante (historia/clan) + desencadenante (hoy)? ¿Año de inicio? (B56)",
+    "¿Qué resentir reciente conecta con qué drama original?"
+   ]
+  },
+  {
+   "trigger": {
+    "concepto": "terapia-didactica"
+   },
+   "preguntas": [
+    "¿Esto que te irrita del consultante, de qué árbol tuyo es? (B55)",
+    "¿Hiciste tu terapia de este tema?"
+   ]
   }
  ],
  "simbolos_oniricos": [
@@ -15919,10 +16761,463 @@ const DB = {
     }
    }
   }
+ ],
+ "banco_preguntas_psico": [
+  {
+   "id": "PSI-01",
+   "grupo": "Duelo vs melancolía",
+   "fuente": "Freud 1917 Duelo y melancolía (B40)",
+   "fase": 3,
+   "pregunta": "¿Vacío en el mundo o en tu valía? (duelo: mundo pobre; melancolía: yo indigno)",
+   "uso": "Distingue duelo normal de melancolía; si es yo indigno + autoacusación, ir a tríada culpa."
+  },
+  {
+   "id": "PSI-02",
+   "grupo": "Duelo vs melancolía",
+   "fuente": "Freud 1917 (B40)",
+   "fase": 3,
+   "pregunta": "¿Qué autoacusaciones te hacés? ¿A quién le cabrían en realidad? (reclamo rebotado)",
+   "uso": "Autorreproche = querella al objeto perdido rebotada; buscar foja rotativa."
+  },
+  {
+   "id": "PSI-03",
+   "grupo": "Duelo vs melancolía",
+   "fuente": "Freud 1917 (B40)",
+   "fase": 2,
+   "pregunta": "Sabés A QUIÉN perdiste, pero ¿QUÉ perdiste en él/ella? (qué te decías)",
+   "uso": "El punto ciego melancólico; abre proyecto sentido y yaciente."
+  },
+  {
+   "id": "PSI-04",
+   "grupo": "Madre muerta",
+   "fuente": "Green Madre muerta (B36)",
+   "fase": 2,
+   "pregunta": "¿Mamá pasó de cálida a distante/apagada estando presente? ¿Qué duelo la absorbió? (muerte, aborto no hablado, crisis conyugal)",
+   "uso": "Detecta duelo blanco; si sí, mapear frío/vacío corporal + mandato de reparación."
+  },
+  {
+   "id": "PSI-05",
+   "grupo": "Madre muerta",
+   "fuente": "Green (B36)",
+   "fase": 3,
+   "pregunta": "Al conectar profundo (pareja/vos), ¿vacío, desconexión o frío interno en el cuerpo? ¿Dónde?",
+   "uso": "Somatización a mapa corporal; revisar tiroides/riñón."
+  },
+  {
+   "id": "PSI-06",
+   "grupo": "Madre muerta",
+   "fuente": "Green (B36)",
+   "fase": 4,
+   "pregunta": "¿Cuidás/alegrás/cargás el dolor de mamá apagando tu vitalidad? (vampirización invertida = parentalización)",
+   "uso": "Puente a ¿está cubierto el puesto? + culpa/responsabilidad."
+  },
+  {
+   "id": "PSI-07",
+   "grupo": "Klein posiciones",
+   "fuente": "Klein esquizo-paranoide/depresiva (B39)",
+   "fase": 3,
+   "pregunta": "¿Todo bueno o todo malo? ¿Qué polo negás de esa persona?",
+   "uso": "Señala escisión; intervenir articulando amor y odio al mismo objeto."
+  },
+  {
+   "id": "PSI-08",
+   "grupo": "Klein posiciones",
+   "fuente": "Klein (B39)",
+   "fase": 3,
+   "pregunta": "Decís 'entiendo pero no siento' — ¿qué parte quedó afuera del cuerpo?",
+   "uso": "Desconexión intelectual vs resentir; pedir frase somática."
+  },
+  {
+   "id": "PSI-09",
+   "grupo": "Klein envidia/proyección",
+   "fuente": "Klein (B39)",
+   "fase": 5,
+   "pregunta": "Lo que más te irrita de tu pareja/hijo, ¿qué parte tuya está ahí? (espejo del clan)",
+   "uso": "Identificación proyectiva + sombra del clan (Vaso); no devolver, contener."
+  },
+  {
+   "id": "PSI-10",
+   "grupo": "Klein envidia",
+   "fuente": "Klein (B39)",
+   "fase": 5,
+   "pregunta": "Tras aliviarte, ¿desvalorizás ('llegaste tarde, obvio')? ¿Qué cuesta agradecer?",
+   "uso": "Envidia primaria / reacción terapéutica negativa: leer como señal, no fracaso."
+  },
+  {
+   "id": "PSI-11",
+   "grupo": "Klein reparación",
+   "fuente": "Klein (B39)",
+   "fase": 5,
+   "pregunta": "¿Amor y enojo a la misma persona + ganas de enmendar? Eso es avance (culpa reparatoria). ¿Qué reparás hoy?",
+   "uso": "Valida tránsito a depresiva; evita recaída persecutoria/maníaca."
+  },
+  {
+   "id": "PSI-12",
+   "grupo": "Lacan escucha",
+   "fuente": "Lacan equívoco/puntuación/corte (B43)",
+   "fase": 1,
+   "pregunta": "[Técnica] Repetir su palabra exacta donde tropieza, sin agregar sentido. Dejar flotar ambigüedad.",
+   "uso": "Puntuación retroactiva; obliga a escucharse. No completar ni traducir."
+  },
+  {
+   "id": "PSI-13",
+   "grupo": "Lacan escucha",
+   "fuente": "Lacan (B43)",
+   "fase": 3,
+   "pregunta": "¿Qué lapsus o doble sentido apareció? Hagámoslo resonar.",
+   "uso": "Equívoco (lalangue) desarma sentido único; segunda oreja del entrenador."
+  },
+  {
+   "id": "PSI-14",
+   "grupo": "Lacan corte",
+   "fuente": "Lacan (B43)",
+   "fase": 3,
+   "pregunta": "[Técnica] Cortar ante palabra crucial: '¿sí o no?' Rompe racionalización.",
+   "uso": "Corte = tu corte de justificación con fundamento; deja vacío donde el deseo se sitúa."
+  },
+  {
+   "id": "PSI-15",
+   "grupo": "Winnicott sostén",
+   "fuente": "Winnicott (B45/B48)",
+   "fase": 1,
+   "pregunta": "¿Adaptación impecable pero todo se siente farsa/irreal? ¿Qué se siente real?",
+   "uso": "Falso self; no confrontar, sostener gesto espontáneo."
+  },
+  {
+   "id": "PSI-16",
+   "grupo": "Winnicott sostén",
+   "fuente": "Winnicott (B45)",
+   "fase": 2,
+   "pregunta": "¿Quién sostuvo tu gesto de niño? ¿Mente desbocada como autosostén?",
+   "uso": "Hipertrofia intelectual = justificación; rapport como holding."
+  },
+  {
+   "id": "PSI-17",
+   "grupo": "Winnicott derrumbe",
+   "fuente": "Winnicott (B45)",
+   "fase": 3,
+   "pregunta": "¿Terror a derrumbarte/caer/fragmentarte si fallamos en el encuadre?",
+   "uso": "Terror al derrumbe = derrumbe histórico; encuadre estable no destructible."
+  },
+  {
+   "id": "PSI-18",
+   "grupo": "Inhibición-síntoma-angustia",
+   "fuente": "Freud 1926 (B42)",
+   "fase": 1,
+   "pregunta": "¿Qué actividades dejaste de hacer para evitar malestar? (inhibición)",
+   "uso": "Mapea renuncia yoica; distingue de síntoma compulsivo."
+  },
+  {
+   "id": "PSI-19",
+   "grupo": "Inhibición-síntoma-angustia",
+   "fuente": "Freud 1926 (B42)",
+   "fase": 1,
+   "pregunta": "¿Qué se te impone contra tu voluntad, ajeno, compulsivo? (síntoma)",
+   "uso": "Síntoma = sustituto; preguntar qué frase obedece el cuerpo."
+  },
+  {
+   "id": "PSI-20",
+   "grupo": "Inhibición-síntoma-angustia",
+   "fuente": "Freud 1926 (B42)",
+   "fase": 3,
+   "pregunta": "¿Opresión/taquicardia o catástrofe inminente, con motivo o sin? La angustia avisa, no sigue.",
+   "uso": "Angustia como MOTOR (giro 1926); enlaza a ¿cuál es tu miedo hoy?"
+  },
+  {
+   "id": "PSI-21",
+   "grupo": "Represión",
+   "fuente": "Freud 1915 (B46/B49)",
+   "fase": 3,
+   "pregunta": "¿Tropiezo, 'eso no soy yo' o angustia irruptiva al acercarnos? (retorno)",
+   "uso": "Señal de núcleo: no retroceder, sostener. Ajenidad → ¿de quién es eso? (foja/cripta)."
+  },
+  {
+   "id": "PSI-22",
+   "grupo": "Yo-Ello-Superyó",
+   "fuente": "Freud 1923 (B44)",
+   "fase": 5,
+   "pregunta": "¿Jinete o caballo? ¿Estás presentando como propia una voluntad que te monta? (racionalización)",
+   "uso": "Desarma justificación; pregunta quién quiere ir ahí realmente."
+  },
+  {
+   "id": "PSI-23",
+   "grupo": "Yo-Ello-Superyó",
+   "fuente": "Freud 1923 (B44)",
+   "fase": 5,
+   "pregunta": "¿'Así debes ser / así no te es lícito ser' — de quién es esa frase? (superyó heredero de Edipo)",
+   "uso": "Externaliza tiranía moral; distingue yo que pacta vs superyó que castiga."
+  },
+  {
+   "id": "PSI-24",
+   "grupo": "Reacción terapéutica negativa",
+   "fuente": "Freud 1923 (B44) + Klein (B39)",
+   "fase": 5,
+   "pregunta": "¿Empeoraste justo tras mejorar? ¿Qué culpa paga el malestar? (necesidad de castigo)",
+   "uso": "Triangula 3 fuentes; no forzar, interpretar castigo + envidia."
+  },
+  {
+   "id": "PSI-25",
+   "grupo": "Ganancia secundaria",
+   "fuente": "Freud neurosis (B52)",
+   "fase": 5,
+   "pregunta": "¿Qué beneficio te da estar así? ¿Qué exigencia eludís? (refugio costoso)",
+   "uso": "La matadora de Adrián con fundamento; refugio que alivia hoy y fija mañana."
+  },
+  {
+   "id": "PSI-26",
+   "grupo": "Neurosis vs actual",
+   "fuente": "Freud (B52)",
+   "fase": 4,
+   "pregunta": "¿Reminiscencia (pasado que vuelve) o coyuntura (hoy)? El consejo directo solo sirve en lo actual.",
+   "uso": "Justifica regla 'el acompañante abre, no indica'; en neurosis, reelaborar."
+  },
+  {
+   "id": "PSI-27",
+   "grupo": "Cultura-superyó",
+   "fuente": "Freud 1930 (B51)",
+   "fase": 3,
+   "pregunta": "¿Mandato absoluto ('amar incondicional', 'tolerar todo') que te agota? ¿De qué cultura/padre viene?",
+   "uso": "Superyó cultural = padre + cultura; cortar mandatos apsicológicos."
+  },
+  {
+   "id": "PSI-28",
+   "grupo": "Cultura-superyó",
+   "fuente": "Freud 1930 (B51)",
+   "fase": 5,
+   "pregunta": "¿Más recto y te va peor? (paradoja culpa-virtud) ¿Culpa difusa con falsas justificaciones?",
+   "uso": "Detecta superyó sádico; enlaza a justificación-tapar."
+  },
+  {
+   "id": "PSI-29",
+   "grupo": "Amor y transferencia",
+   "fuente": "Amor RSI + transferencia (B47/B50)",
+   "fase": 2,
+   "pregunta": "¿Qué tuyo proyectás en tu pareja? ¿Amás su reflejo? (imaginario/media naranja)",
+   "uso": "Idealización especular; abre a simbólico (dar lo que no se tiene)."
+  },
+  {
+   "id": "PSI-30",
+   "grupo": "Amor y transferencia",
+   "fuente": "Amor RSI (B47/B50)",
+   "fase": 4,
+   "pregunta": "¿Exigís que te completen o das desde tu falta? Ante lo que no coincide, ¿reclamo o alteridad?",
+   "uso": "No-relación/desencuentro; responsabilidad afectiva vs completud."
+  },
+  {
+   "id": "PSI-31",
+   "grupo": "Amor y transferencia",
+   "fuente": "Transferencia (B47)",
+   "fase": 1,
+   "pregunta": "[Encuadre] Lo que sientas hacia mí (amor/rabia) es motor, no obstáculo. ¿Qué imago reedita?",
+   "uso": "Abstinencia: no responder desde el yo; vacío operador → historización."
+  },
+  {
+   "id": "PSI-32",
+   "grupo": "Sueños",
+   "fuente": "Freud sueños (B41)",
+   "fase": 2,
+   "pregunta": "Dividí el sueño: ¿qué imagen/frase te llama más? ¿Qué del día previo conecta? (restos diurnos)",
+   "uso": "Fragmentar = tu corte (no en bloque); resto diurno = 30-60 días antes."
+  },
+  {
+   "id": "PSI-33",
+   "grupo": "Sueños",
+   "fuente": "Freud sueños (B41)",
+   "fase": 3,
+   "pregunta": "Sin censurar, ¿qué te viene por trivial que parezca? ¿Qué emoción y con qué vivencia temprana resuena?",
+   "uso": "Asociación libre + afecto; desplazamiento: ojo al detalle banal minimizado."
+  },
+  {
+   "id": "PSI-34",
+   "grupo": "Repetir-reelaborar",
+   "fuente": "Freud 1914 (B37)",
+   "fase": 4,
+   "pregunta": "'Siempre me pasa lo mismo' — ¿qué repetís actuando sin recordar? ¿Silencios, bloqueos, amores intempestivos?",
+   "uso": "Compulsión = detector con abuelo teórico; alojar en transferencia, suspender decisiones vitales."
+  },
+  {
+   "id": "PSI-35",
+   "grupo": "Repetir-reelaborar",
+   "fuente": "Freud 1914 (B37)",
+   "fase": 5,
+   "pregunta": "Nombrar no basta: ¿qué resistencia atravesamos con tiempo y paciencia? (Durcharbeiten)",
+   "uso": "Anti-apuro (tiroides); dar tiempo al apogeo sin apresurar."
+  },
+  {
+   "id": "PSI-36",
+   "grupo": "Duelo pareja bloqueado",
+   "fuente": "Duelo pareja 14 fuentes (B38)",
+   "fase": 2,
+   "pregunta": "¿Cómo fueron tus historias y qué hubo entre una y otra? ¿Relación puente para no transitar?",
+   "uso": "Detecta interrupción prematura; enlaza a síndrome aniversario."
+  },
+  {
+   "id": "PSI-37",
+   "grupo": "Duelo pareja bloqueado",
+   "fuente": "Duelo pareja (B38)",
+   "fase": 2,
+   "pregunta": "¿Con quién vivís? ¿Hijo/progenitor ocupa lugar de pareja? (marido simbólico)",
+   "uso": "Directo a ¿está cubierto el puesto? + sustitución-pareja."
+  },
+  {
+   "id": "PSI-38",
+   "grupo": "Duelo pareja bloqueado",
+   "fuente": "Duelo pareja (B38)",
+   "fase": 4,
+   "pregunta": "¿A quién esperás realmente? ¿Quién es el que no se compromete? (fidelidad primer amor)",
+   "uso": "Fidelidad/amenaza herencia; embudo pareja."
+  },
+  {
+   "id": "PSI-39",
+   "grupo": "Duelo pareja bloqueado",
+   "fuente": "Duelo pareja (B38)",
+   "fase": 5,
+   "pregunta": "¿Qué aprendés y qué te muestra el otro como espejo? ¿Cuánto compromiso con vos?",
+   "uso": "Responsabilidad afectiva = tríada responsable/culpable/víctima."
+  },
+  {
+   "id": "PSI-40",
+   "grupo": "Transgeneracional",
+   "fuente": "Sellam síntesis (B31-B34)",
+   "fase": 4,
+   "pregunta": "¿Tus exigencias a tu pareja son reclamos a tu origen? (foja rotativa) ¿Qué cuenta paga tu pareja?",
+   "uso": "Puente directo a casos pareja; del rencor a retribución activa."
+  },
+  {
+   "id": "PSI-41",
+   "grupo": "Transgeneracional",
+   "fuente": "Schützenberger (B32)",
+   "fase": 4,
+   "pregunta": "¿A qué edad empezó? ¿Qué pasó a esa edad/fecha en tu clan? (aniversario/doble)",
+   "uso": "Síndrome aniversario; volver consciente desactiva fragilización."
+  },
+  {
+   "id": "PSI-42",
+   "grupo": "Transgeneracional",
+   "fuente": "Boszormenyi-Nagy (B31)",
+   "fase": 2,
+   "pregunta": "¿Cuidás a tus padres? ¿Quién cuida a quién? (parentalización)",
+   "uso": "Agotamiento = ocupa lugar de progenitor; enlaza a Green PSI-06."
+  }
+ ],
+ "casuistica": [
+  {
+   "id": "CAS-01",
+   "titulo": "Partida / culpa por irse",
+   "fase": 4,
+   "claves": [
+    "me fui",
+    "irse",
+    "se fue",
+    "se vino",
+    "se mudó",
+    "volvió al pueblo",
+    "volví al pueblo",
+    "dejar a mi hermano",
+    "dejar a mis hermanos",
+    "estudiar afuera",
+    "estudiar lejos"
+   ],
+   "nota": "Cuando irse (estudiar, trabajar, migrar) coincide con el inicio o la persistencia del síntoma. Se trabaja permiso, culpa y lealtad: no el lugar, el derecho a irse.",
+   "preguntas": [
+    "¿Qué dejaste cuando te fuiste? (casa, gente, un lugar que era tuyo)",
+    "¿A quién sentís que abandonaste al irte? ¿Qué le dijiste antes de partir?",
+    "¿Quién te dio permiso para irte? ¿Quién no?",
+    "Volviste: ¿volviste vos o volvió el cuerpo? ¿Qué parte se quedó allá?",
+    "¿Qué pasaría si ocuparas el lugar que te ganaste?",
+    "Si el cuerpo pudiera hablar de esa partida, ¿qué diría?"
+   ]
+  },
+  {
+   "id": "CAS-02",
+   "titulo": "Justificar / sacrificio",
+   "fase": 5,
+   "claves": [
+    "sacrificio",
+    "sacrificarme",
+    "sacrificó",
+    "dar explicaciones",
+    "tengo que explicar",
+    "que opinen",
+    "opinan de mí",
+    "por qué tengo que"
+   ],
+   "nota": "La familia convierte una elección propia en sacrificio, y sacrificio = deuda. El enojo por tener que justificarse es señal sana: la decisión no se somete a votación.",
+   "preguntas": [
+    "¿A quién le estás explicando? ¿Quién pide explicaciones?",
+    "¿Quién decidió que fue un sacrificio: vos o ellos?",
+    "Si fuera verdad que todos lo hacen, ¿qué te cambiaría?",
+    "¿Qué te deben por ese sacrificio? ¿Y qué te cobran cuando volvés?",
+    "¿Qué querés que te digan en vez de \"te sacrificaste\"?",
+    "¿Qué parte tuya también cree que fue un sacrificio?"
+   ]
+  },
+  {
+   "id": "CAS-03",
+   "titulo": "Peso / bajo peso",
+   "fase": 3,
+   "claves": [
+    "bajo peso",
+    "peso",
+    "adelgacé",
+    "kilos",
+    "flaco",
+    "flaca",
+    "balanza",
+    "no subo"
+   ],
+   "nota": "Bourbeau (vía Vilanova p.153): la persona muy delgada se rechaza, se siente pequeña, teme el rechazo y 'a menudo quiere desaparecer'. Síndrome del abandono (p.377): huir, pasar desapercibida → adelgazamiento. Siempre descartar lo médico.",
+   "preguntas": [
+    "Si la balanza dice lo mismo pero el cuerpo no, ¿qué te muestra el cuerpo que el número no?",
+    "¿Qué se fue con esos kilos? ¿Qué quedó allá?",
+    "¿De qué te protegería tener hoy un cuerpo más grande?",
+    "¿Quién mira tu cuerpo? ¿A quién le importa cuánto pesás?",
+    "Si el peso no es el tema, ¿cuál es la pregunta que todavía no te hiciste?"
+   ]
+  },
+  {
+   "id": "CAS-04",
+   "titulo": "Mudanza / territorio",
+   "fase": 4,
+   "claves": [
+    "me mudé",
+    "mudanza",
+    "pueblo",
+    "ciudad nueva",
+    "emigré",
+    "me vine a"
+   ],
+   "nota": "El territorio no es solo geografía: es el lugar propio, la red y la raíz. Se explora qué quedó, qué se perdió y si volver es opción o herida.",
+   "preguntas": [
+    "¿Qué dejaste cuando te viniste? (casa, gente, un lugar que era tuyo)",
+    "¿Te sentís de acá o todavía de allá?",
+    "¿Qué parte tuya se quedó en ese lugar?",
+    "¿Volver es una opción o una herida?"
+   ]
+  },
+  {
+   "id": "CAS-05",
+   "titulo": "Sostener / hacerse cargo",
+   "fase": 3,
+   "claves": [
+    "sostener",
+    "sostengo",
+    "a cargo",
+    "hacerme cargo",
+    "cuidar a"
+   ],
+   "nota": "Hijo bastón / parentalización: ocupar el lugar del que sostiene desde chico. El cuerpo cobra la cuenta del tiempo que no fue propio.",
+   "preguntas": [
+    "¿A quién estás sosteniendo hoy que no te toca?",
+    "¿Qué pasaría si soltaras un poco?",
+    "¿Quién te sostiene a vos?",
+    "¿Desde cuándo ocupás ese lugar en tu familia?"
+   ]
+  }
  ]
-};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-const APP_VERSION = "v2026.09.06-4";
+const APP_VERSION = "v2026.11.13-2";
 try{ console.log("%cBio·descodificación " + APP_VERSION, "font-weight:bold"); const _av=document.getElementById("app-version"); if(_av) _av.textContent=APP_VERSION; }catch(e){}
 /* Datos del usuario (persisten en localStorage) */
 const store = {
@@ -15933,6 +17228,8 @@ const store = {
 let userAssoc = store.get("bio_assoc_v1",[]);
 let userCases = store.get("bio_cases_v1",[]);
 let consultantes = store.get("bio_consultantes_v1",[]);
+// Reglas propias del terapeuta: "cuando diga X, preguntar Y" (se crean desde la sesión)
+let reglasUsuario = store.get("bio_reglas_v1",[]);
 
 function allAssoc(){ return DB.associations.concat(userAssoc); }
 function allCases(){ return userCases.concat(DB.cases||[]); }
@@ -16604,6 +17901,87 @@ function renderGuia(){
       </div>
     </div>`).join("");
 }
+let bancoFiltroPSI="todos";
+function renderCasuistica(){
+  const wrap=document.getElementById("casuistica"); if(!wrap) return;
+  const cas=(DB.casuistica||[]);
+  if(!cas.length){ wrap.innerHTML=`<div class="empty"><b>Sin casuística</b> Actualizá datos con integrar.py.</div>`; return; }
+  wrap.innerHTML=cas.map(c=>`
+    <div class="consultante-card" style="cursor:default;margin-bottom:8px">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <b style="font-size:13px">${esc(c.titulo)}</b>
+        <span class="small muted">${esc(c.id)} · F${c.fase}</span>
+      </div>
+      <div class="small muted" style="margin:4px 0 8px">Disparadores: ${(c.claves||[]).slice(0,6).map(k=>`<span class="pill" style="font-size:10px">${esc(k)}</span>`).join(" ")}</div>
+      ${c.nota?`<div class="small" style="margin-bottom:8px">${esc(c.nota)}</div>`:""}
+      ${(c.preguntas||[]).map((p,i)=>`<button class="btn btn-sm btn-ghost" data-add-caso="${esc(c.id)}:${i}" style="display:block;width:100%;text-align:left;white-space:normal;margin:3px 0;font-size:12px">— ${esc(p)}</button>`).join("")}
+      <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn btn-sm" data-add-caso-all="${esc(c.id)}">→ fase ${c.fase}</button></div>
+    </div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const one=e.target.closest("[data-add-caso]");
+  const all=e.target.closest("[data-add-caso-all]");
+  if(!one && !all) return;
+  const cas=(DB.casuistica||[]);
+  const saved=store.get("bio_guia_v1",{});
+  const push=(c,p)=>{ const prev=saved[c.fase]?.nota||""; saved[c.fase]={nota:(prev?prev+"\n":"")+"• ["+c.id+"] "+p}; };
+  if(one){
+    const [id,idx]=one.getAttribute("data-add-caso").split(":");
+    const c=cas.find(x=>x.id===id); if(!c) return;
+    push(c, c.preguntas[Number(idx)]);
+    store.set("bio_guia_v1",saved); renderGuia(); toast(c.id+" llevada a fase "+c.fase);
+  } else {
+    const c=cas.find(x=>x.id===all.getAttribute("data-add-caso-all")); if(!c) return;
+    (c.preguntas||[]).forEach(p=>push(c,p));
+    store.set("bio_guia_v1",saved); renderGuia(); toast(c.titulo+" completa → fase "+c.fase);
+  }
+});
+function renderBancoPSI(){
+  const wrap=document.getElementById("banco-psi"); if(!wrap) return;
+  const banco=(typeof DB!=="undefined"&&DB.banco_preguntas_psico)||[];
+  const fw=document.getElementById("banco-filtros");
+  if(fw && !fw.dataset.init){
+    fw.dataset.init="1";
+    const grupos=["todos",...new Set(banco.map(b=>b.grupo))];
+    fw.innerHTML=grupos.map(g=>`<button class="btn btn-sm${g==="todos"?" btn-primary":""}" data-banco-f="${esc(g)}" style="margin:2px">${esc(g)}</button>`).join("");
+    fw.addEventListener("click",e=>{
+      const b=e.target.closest("[data-banco-f]"); if(!b) return;
+      bancoFiltroPSI=b.dataset.bancoF;
+      fw.querySelectorAll("button").forEach(x=>x.classList.remove("btn-primary"));
+      b.classList.add("btn-primary");
+      renderBancoPSI();
+    });
+  }
+  const list=banco.filter(b=>bancoFiltroPSI==="todos"||b.grupo===bancoFiltroPSI);
+  if(!list.length){ wrap.innerHTML=`<div class="empty"><b>Sin preguntas PSI</b> Actualizá datos con integrar.py.</div>`; return; }
+  wrap.innerHTML=list.map(b=>`
+    <div class="consultante-card" style="margin-bottom:8px">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <b style="font-size:12.5px">${esc(b.id)} · ${esc(b.pregunta.slice(0,120))}${b.pregunta.length>120?"…":""}</b>
+        <span class="small muted">F${b.fase}</span>
+      </div>
+      <div class="small" style="margin:4px 0">${esc(b.pregunta)}</div>
+      <div class="small muted">${esc(b.grupo)} · ${esc(b.fuente)}</div>
+      <div class="small" style="margin-top:4px;color:var(--ink-muted)">Uso: ${esc(b.uso||"")}</div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px">
+        <button class="btn btn-sm" data-add-banco="${esc(b.id)}">→ fase ${b.fase}</button>
+      </div>
+    </div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-add-banco]"); if(!b) return;
+  const banco=(DB.banco_preguntas_psico||[]).find(x=>x.id===b.dataset.addBanco); if(!banco) return;
+  const saved=store.get("bio_guia_v1",{});
+  const prev=saved[banco.fase]?.nota||"";
+  saved[banco.fase]={nota:(prev?prev+"\n":"")+"• ["+banco.id+" "+banco.grupo+"] "+banco.pregunta};
+  store.set("bio_guia_v1",saved);
+  renderGuia();
+  toast(banco.id+" llevada a fase "+banco.fase);
+});
+const _renderGuiaOrig=renderGuia;
+renderGuia=function(){ _renderGuiaOrig(); try{renderCasuistica();}catch(err){console.warn("casuistica",err);} try{renderBancoPSI();}catch(err){console.warn("banco PSI",err);} };
+if(typeof RENDERERS!=="undefined") RENDERERS.guia = renderGuia;
+
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-toggle-fase]");
   if(t){ t.closest(".fase").classList.toggle("open"); }
@@ -17104,6 +18482,8 @@ function resetCF(){
   document.getElementById("cf-asocs").innerHTML="";
   document.getElementById("cf-biblio").innerHTML="";
   document.getElementById("cf-cerebro").innerHTML="";
+  window._inspExpandida = false;
+  window._sesAbiertas = new Set();
   renderSesionesDraft();
 }
 function renderCFGia(){
@@ -17119,6 +18499,11 @@ function renderCFGia(){
       </div>
     </div>`).join("");
 }
+function fmtFechaCorta(iso){
+  if(!iso) return "";
+  try{ const d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"}); }
+  catch(e){ return iso; }
+}
 function renderSesionesDraft(){
   const wrap=document.getElementById("cf-sesiones-list");
   if(!wrap) return;
@@ -17126,22 +18511,115 @@ function renderSesionesDraft(){
     wrap.innerHTML='<p class="small muted">Sin sesiones aún — agregá la primera (hoy o la fecha real si la trabajás después).</p>';
     return;
   }
-  wrap.innerHTML=sesionesDraft.map((s,i)=>`
-    <div class="sesion" data-sid="${s.id}">
-      <div class="sesion-head">
-        <b>Sesión ${i+1}</b>
-        <div class="row">
+  if(!(window._sesAbiertas instanceof Set)) window._sesAbiertas=new Set();
+  wrap.innerHTML=sesionesDraft.map((s,i)=>{
+    const qa=s.qa||[];
+    const nR=qa.filter(q=>q.resono).length;
+    const abierta=window._sesAbiertas.has(s.id);
+    return `<details class="sesion" data-sid="${s.id}" ${abierta?"open":""}>
+      <summary>
+        <span class="sesion-title">Sesión ${i+1} · ${esc(fmtFechaCorta(s.fecha))}</span>
+        <span class="sesion-meta">${qa.length?`${qa.length} pregunta${qa.length>1?"s":""}`:"sin preguntas"}${nR?` · <b style="color:var(--accent)">★ ${nR}</b>`:""}</span>
+      </summary>
+      <div class="sesion-body">
+        <div class="sesion-toolbar">
           <input type="date" value="${esc(s.fecha)}" data-sid="${s.id}" data-field="fecha" style="width:auto;padding:4px 8px;font-size:12px">
           <button class="btn btn-sm btn-ghost" data-del-sesion="${s.id}">Eliminar</button>
         </div>
+        <label class="sesion-label">Motivo / notas — esto alimenta las preguntas</label>
+        <textarea data-sid="${s.id}" data-field="notas" rows="2" placeholder="Qué trajo hoy, qué cambió, qué dijo… (las sugerencias se actualizan solas)">${esc(s.notas||"")}</textarea>
+        ${s.audioURL?`<audio src="${s.audioURL}" controls style="width:100%;margin-top:6px"></audio>`:""}
+        <div class="sesion-qa">${qa.length? qa.map((q,qi)=>`
+          <div class="qa-item ${q.resono?"on":""}">
+            <div class="qa-top">
+              <button class="resono-btn ${q.resono?"on":""}" data-resono="${s.id}:${qi}" title="Le resonó">${q.resono?"★":"☆"}</button>
+              <span class="qa-q">${esc(q.q)}</span>
+              <button class="qa-rule" data-rule="${s.id}:${qi}" title="Guardar esta pregunta como regla">⤴</button>
+            </div>
+            <div class="qa-ans">
+              <textarea data-qa-answer="${s.id}:${qi}" rows="2" placeholder="Respuesta — escribí o dictá con Wispr 🎙️">${esc(q.a||"")}</textarea>
+              <button class="btn btn-sm btn-ghost" data-wispr-qa="${s.id}:${qi}" title="Dictar con Wispr Flow">🎙️</button>
+            </div>
+          </div>`).join("") : `<p class="sesion-empty">Sin preguntas todavía — tocá una del panel derecho y aparece acá.</p>`}</div>
+        <div class="qa-ans" style="margin-top:8px">
+          <input data-new-q="${s.id}" placeholder="Agregar una pregunta a mano…" style="flex:1">
+          <button class="btn btn-sm" data-add-q="${s.id}">+</button>
+        </div>
       </div>
-      <textarea data-sid="${s.id}" data-field="notas" rows="2" placeholder="Notas de la sesión (qué se preguntó, qué surgió, decisiones…)">${esc(s.notas||"")}</textarea>
-      ${s.audioURL?`<audio src="${s.audioURL}" controls style="width:100%;margin-top:6px"></audio>`:""}
-      ${s.qa && s.qa.length? `<div style="margin-top:6px">${s.qa.map((q,qi)=>`<div class="small" style="margin:4px 0;padding:4px 8px;background:var(--surface-2);border-radius:4px;display:flex;gap:8px;align-items:start"><button class="resono-btn ${q.resono?"on":""}" data-resono="${s.id}:${qi}" title="Le resonó">${q.resono?"★":"☆"}</button><div style="flex:1"><b>${esc(q.q)} ${q.resono?'<span class="resono-star">★ le resonó</span>':''}</b><br><div class="row" style="margin-top:6px"><textarea data-qa-answer="${s.id}:${qi}" rows="2" placeholder="Respuesta — escribí o dictá con Wispr 🎙️" style="flex:1;font-size:12.5px">${esc(q.a||"")}</textarea><button class="btn btn-sm btn-ghost" data-wispr-qa="${s.id}:${qi}" title="Dictar con Wispr Flow — mantené presionada tu tecla de Wispr mientras hablás">🎙️</button></div></div></div>`).join("")}</div>`:""}
-    </div>`).join("");
+    </details>`;
+  }).join("");
 }
-function openCF(pref={}){
-  resetCF();
+function abrirReglaForm(preguntaTxt){
+  const f=document.getElementById("cf-regla-form"); if(!f) return;
+  document.getElementById("regla-pregunta").value = preguntaTxt||"";
+  const d=document.getElementById("regla-disparador");
+  if(!d.value) d.value="";
+  f.style.display="block";
+  try{ f.scrollIntoView?.({behavior:"smooth",block:"nearest"}); }catch(e){}
+  setTimeout(()=> d.focus(), 120);
+}
+function guardarReglaDesdeForm(){
+  const dEl=document.getElementById("regla-disparador"), qEl=document.getElementById("regla-pregunta");
+  if(!dEl||!qEl) return;
+  const disparador=(dEl.value||"").trim();
+  const pregunta=(qEl.value||"").trim();
+  if(!disparador){ toast("Falta la palabra disparadora"); dEl.focus(); return; }
+  if(!pregunta){ toast("Falta la pregunta"); qEl.focus(); return; }
+  const key=norm(disparador);
+  let r=reglasUsuario.find(x=>norm(x.disparador||"")===key);
+  if(!r){ r={id:"R"+(Date.now().toString(36)), disparador, preguntas:[], fecha:new Date().toISOString().slice(0,10)}; reglasUsuario.push(r); }
+  if(!r.preguntas.includes(pregunta)) r.preguntas.push(pregunta);
+  store.set("bio_reglas_v1", reglasUsuario);
+  actualizarReglasCount();
+  document.getElementById("cf-regla-form").style.display="none";
+  dEl.value=""; qEl.value="";
+  triggerFunnel();
+  toast('Regla guardada — va a aparecer cuando diga "'+disparador+'"');
+}
+function actualizarReglasCount(){
+  const n=(typeof reglasUsuario!=="undefined"?reglasUsuario.length:0);
+  const c=document.getElementById("reglas-count");
+  if(c) c.textContent = n? "("+n+")" : "";
+}
+function renderReglasPanel(){
+  const p=document.getElementById("reglas-panel"); if(!p) return;
+  if(!reglasUsuario.length){ p.innerHTML='<p class="small muted">Todavía no guardaste reglas. En una sesión, tocá ⤴ al lado de una pregunta que te sirvió.</p>'; return; }
+  p.innerHTML = `<div class="card-ficha" style="padding:12px 14px"><b class="small" style="color:var(--accent)">Mis reglas</b>
+    <p class="small muted" style="margin:4px 0 8px">Cuando el consultante dice la palabra, la pregunta aparece entre las sugeridas.</p>
+    ${reglasUsuario.map(r=>`<div class="regla-row"><div style="flex:1"><b class="small">${esc(r.disparador)}</b>${(r.preguntas||[]).map(q=>`<div class="small" style="margin-top:4px">— ${esc(q)}</div>`).join("")}</div><button class="btn btn-sm btn-ghost" data-del-regla="${r.id}">Eliminar</button></div>`).join("")}
+  </div>`;
+}
+function descargarBackup(){
+  const payload={
+    tipo:"backup-biodescodificacion",
+    version:(typeof APP_VERSION!=="undefined"?APP_VERSION:""),
+    exportado:new Date().toISOString(),
+    consultantes,
+    suenos:(typeof suenos!=="undefined"?suenos:[]),
+    reglas:reglasUsuario,
+    asociaciones_propias:(typeof userAssoc!=="undefined"?userAssoc:[]),
+    casos_propios:(typeof userCases!=="undefined"?userCases:[]),
+    guia:store.get("bio_guia_v1",{}),
+    entrenador:store.get("bio_entrenar_v1",{})
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="backup-bio-"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  store.set("bio_last_backup", new Date().toISOString());
+  actualizarBackupHint();
+  toast("Backup descargado");
+}
+function actualizarBackupHint(){
+  const el=document.getElementById("backup-hint"); if(!el) return;
+  const last=store.get("bio_last_backup",null);
+  if(!last){ el.textContent="sin backup todavía"; el.style.color="var(--danger)"; return; }
+  const dias=Math.floor((Date.now()-new Date(last).getTime())/86400000);
+  el.textContent = dias<=0 ? "backup hoy" : "último backup: hace "+dias+" día"+(dias>1?"s":"");
+  el.style.color = dias>7 ? "var(--danger)" : "var(--ink-muted)";
+}
+function openCF(pref={}){  resetCF();
   editingCid=null;
   if(pref.id){
     editingCid=pref.id;
@@ -17154,6 +18632,7 @@ function openCF(pref={}){
     $("#cf-contexto").value=pref.contexto||"";
     $("#cf-ocupacion").value=pref.ocupacion||"";
     sesionesDraft = JSON.parse(JSON.stringify(ensureSesiones(pref)));
+    window._sesAbiertas = new Set(sesionesDraft.length ? [sesionesDraft[sesionesDraft.length-1].id] : []);
     guiaDraft = Object.assign({}, pref.guia||{});
     timelineDraft = JSON.parse(JSON.stringify(pref.timeline||[]));
     arbolDraft = pref.arbol ? JSON.parse(JSON.stringify(pref.arbol)) : null;
@@ -17265,6 +18744,49 @@ const OCCUPATION_MAP = {
   "vigilante":  { zonas: ["rodilla","lumbar","cabeza"], conflictos: ["vigilar","control","espera"], preguntas: ["¿Qué vigilás que te vigila a vos?"] },
 };
 
+// ——— Foco de sesión ———
+// El embudo original solo miraba la ficha (síntoma/órgano/contexto de la 1ª consulta).
+// Si en la sesión 2 aparece un motivo nuevo (ej. "bajo peso desde los 18"), no disparaba nada.
+// Estas reglas leen las notas de las sesiones y proponen preguntas sobre lo que se trae HOY.
+// Los patrones viven en DB.casuistica (ver Guía de consulta → Casuística).
+// Así se agregan/editan sin tocar código.
+
+function preguntasFocoSesion(sesTxt){
+  const out=[];
+  if(!sesTxt) return out;
+  const t = norm(sesTxt);
+  (DB.casuistica||[]).forEach(c=>{
+    const claves=(c.claves||[]).map(norm).filter(k=>k && k.length>3);
+    if(claves.some(k=> t.includes(k))) (c.preguntas||[]).slice(0,6).forEach(q=> out.push({txt:q, tag:"caso · "+c.titulo}));
+  });
+  const propias=[];
+  // Reglas propias (creadas desde una sesión con ⤴): no se recortan, son tuyas
+  (typeof reglasUsuario!=="undefined" ? reglasUsuario : []).forEach(r=>{
+    const d = norm(r.disparador||"").trim();
+    if(!d) return;
+    const toks = d.split(/[^a-z0-9ñü]+/).filter(w=>w.length>3);
+    const hit = t.includes(d) || (toks.length && toks.every(w=> t.includes(w)));
+    if(hit) (r.preguntas||[]).forEach(q=> propias.push({txt:q, tag:"regla · "+r.disparador}));
+  });
+  const mE = t.match(/desde (?:los )?(\d{1,2})\b/);
+  if(mE){
+    const N = mE[1];
+    out.push({txt:`¿Qué pasaba en tu vida y en tu familia cuando tenías ${N} años? (¿se fue alguien, se enfermó alguien, cambió algo?)`, tag:"foco · ancla "+N});
+    out.push({txt:`Si algo empezó a los ${N}, ¿qué se activó ahí que sigue activo hoy?`, tag:"foco · ancla "+N});
+  }
+  return out.slice(0,10).concat(propias);
+}
+
+function detectarOrganosEnTexto(txt, excluir){
+  const t = norm(txt||"");
+  if(!t) return [];
+  return (DB.organs||[]).filter(o=>{
+    if(excluir && o.organ_id===excluir) return false;
+    const nombres = [o.name, ...(o.keywords||[])].map(norm).filter(x=>x && x.length>3);
+    return nombres.some(n=> t.includes(n));
+  }).slice(0,2);
+}
+
 function triggerFunnel(){
   const sint = ($("#cf-sintoma")?.value||"").trim();
   const org = ($("#cf-organo")?.value||"");
@@ -17272,7 +18794,10 @@ function triggerFunnel(){
   const desde = ($("#cf-desde")?.value||"").trim();
   let ctx = ($("#cf-contexto")?.value||"").trim();
   const ocup = ($("#cf-ocupacion")?.value||"").trim().toLowerCase();
-  const hasAny = sint || org || edad || desde || ctx || ocup;
+  // Motivo que trae HOY la sesión en curso (notas de las sesiones)
+  const sesTxt = (typeof sesionesDraft!=="undefined" && Array.isArray(sesionesDraft) ? sesionesDraft : []).map(s=>s.notas||"").join(" \n ").trim();
+  const sesNorm = norm(sesTxt);
+  const hasAny = sint || org || edad || desde || ctx || ocup || sesTxt;
   const sugWrap = $("#cf-sugerencias");
   const ascWrap = $("#cf-asocs");
   if(!hasAny){
@@ -17314,6 +18839,8 @@ function triggerFunnel(){
     // Agregar conflictos al contexto para repreguntas
     if(occMatch.conflictos) ctx += " " + occMatch.conflictos.join(" ");
   }
+  // Texto contra el que se matchean los triggers: ficha + notas de sesiones
+  const ctxFoco = sesTxt ? (ctx + " " + sesTxt) : ctx;
   // 1) asociaciones relacionadas por órgano
   relAsocs=[];
   if(org){ const w={B:0,A:1,C:2,NV:3}; relAsocs = allAssoc().filter(a=>a.target_id===org || a.source_id===org).sort((x,y)=>(w[capaOf(x.evidence_level)]??3)-(w[capaOf(y.evidence_level)]??3)).slice(0,4); }
@@ -17329,17 +18856,30 @@ function triggerFunnel(){
   // 2) preguntas sugeridas del embudo (DB.sugerencias_embudo + guía)
   // SOLAMENTE si hay datos del consultante actual; si no, no mostramos globales para evitar preguntas de otros pacientes
   // reglas del embudo: solo si hay síntoma, órgano u ocupación matcheada
-  if(sint || org || occMatch){
+  if(sint || org || occMatch || sesTxt){
+    // ——— FOCO DE LA SESIÓN primero: es lo que la persona trae hoy ———
+    if(sesTxt){
+      preguntasFocoSesion(sesTxt).forEach(f=> addSug(f.txt, f.tag));
+      detectarOrganosEnTexto(sesTxt, org).forEach(o=>{
+        const nombre = (o.name||o.organ_id).toLowerCase();
+        addSug(`Hoy aparece "${nombre}" como motivo — ¿qué cambió en tu vida en estas semanas?`, "foco · "+nombre);
+        const asocs = allAssoc().filter(a=> a.target_id===o.organ_id).slice(0,2);
+        asocs.forEach(a=>{
+          const desc = String(a.description||"").split(/(?<=\.)\s/)[0].slice(0,110);
+          if(desc) addSug(`${desc} ¿te resuena con lo que te pasa hoy?`, "foco · "+nombre);
+        });
+      });
+    }
     (DB.sugerencias_embudo||[]).forEach(rule=>{
       const trig = rule.trigger||{};
       let hit=false;
       // Match por órgano del consultante
-      if(trig.organo && org && (trig.organo===org || norm(sint+" "+ctx).includes(norm(trig.organo).slice(0,6)))) hit=true;
+      if(trig.organo && org && (trig.organo===org || norm(sint+" "+ctxFoco).includes(norm(trig.organo).slice(0,6)))) hit=true;
       // Match por concepto del consultante (en ctx, no solo en sint): literal o por palabras
       // (los ids con guion tipo "deuda-emocional" disparan si el texto trae TODAS sus palabras)
-      if(!hit && trig.concepto && norm(sint+" "+ctx+" "+ocup).includes(norm(trig.concepto))) hit=true;
+      if(!hit && trig.concepto && norm(sint+" "+ctxFoco+" "+ocup).includes(norm(trig.concepto))) hit=true;
       if(!hit && trig.concepto){
-        const hay = norm(sint+" "+ctx+" "+ocup);
+        const hay = norm(sint+" "+ctxFoco+" "+ocup);
         const toks = norm(trig.concepto).split(/[^a-z0-9ñü]+/i).filter(w=>w.length>2);
         if(toks.length && toks.every(t=>hay.includes(t))) hit=true;
       }
@@ -17351,7 +18891,9 @@ function triggerFunnel(){
     });
     // ——— Alerta de repetición (Adrián, clase 03/10): salta sobre lo que dice y repite el consultante ———
     {
-      const vozRep = [ctx, ...sesionesDraft.map(s=>s.notas||""), ...sesionesDraft.flatMap(s=>(s.qa||[]).map(x=>x.a||""))].join(" ");
+      // Solo la sesión de hoy (antes mezclaba transcripciones viejas: "viste" 13×, "madre" 6×)
+      const _ultima = sesionesDraft[sesionesDraft.length-1] || {};
+      const vozRep = [ctx, _ultima.notas||"", ...((_ultima.qa||[]).map(x=>x.a||""))].join(" ");
       const repsDet = detectarRepeticiones(vozRep);
       repsDet.slice(0,3).forEach(r=>{
         addSug(`⚠️ Repite ${r.n}× "${r.w}": ¿a quién estás convenciendo, a mí o a vos mismo? (Adrián, clase 03/10)`, "repeticion");
@@ -17441,7 +18983,7 @@ function triggerFunnel(){
     const _ya = new Set(sesionesDraft.flatMap(s=>(s.qa||[]).map(x=> (x.q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim())));
     const _isDup = (txt) => {
       const ntxt = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-      for(const ya of _ya){ if(!ya) continue; if(ntxt===ya || ntxt.includes(ya.slice(0,30)) || ya.includes(ntxt.slice(0,30))) return true; }
+      for(const ya of _ya){ if(!ya) continue; if(ntxt===ya) return true; if(ya.length>25 && ntxt.length>25 && (ntxt.includes(ya) || ya.includes(ntxt))) return true; }
       return false;
     };
     sugPregs = sugPregs.filter(s=> !_isDup(s.txt));
@@ -17515,6 +19057,9 @@ function triggerFunnel(){
     }
     const todas = [...sugPregs.map(s=>s.txt), ...repsFiltradas];
     const ocultasN = window._tfOcultas||0, repite = window._tfRepite===true;
+    // Mostrar primero lo que trae hoy: el resto queda a un click (40 botones seguidos no se leen)
+    const LIM = 12, expandida = window._inspExpandida===true;
+    const visibles = expandida ? todas : todas.slice(0, LIM);
     console.log("[TF] sugPregs:", sugPregs.length, "repsFiltradas:", repsFiltradas.length, "todas:", todas.length);
     if(!todas.length){ insp.classList.remove("open"); insp.innerHTML=""; return; }
     insp.classList.add("open");
@@ -17523,7 +19068,8 @@ function triggerFunnel(){
         <div class="insp-head"><div class="insp-kicker">Preguntas sugeridas</div><button class="insp-close" onclick="document.getElementById('inspector').classList.remove('open')">×</button></div>
         <p class="small muted" style="margin:8px 0">Tocá una pregunta — se agrega a la sesión al centro y se activa Wispr.</p>
         ${ocultasN>0?`<p class="small" style="margin:0 0 8px;color:var(--ink-muted)">${ocultasN} ya preguntada${ocultasN>1?"s":""} y oculta${ocultasN>1?"s":""}${repite?" — abajo las repetimos para repreguntar":""}.</p>`:""}
-        ${todas.map(q=>`<button class="btn btn-sm" data-inspector-q="${q.replace(/"/g,"&quot;")}" style="display:block;width:100%;text-align:left;white-space:normal;padding:8px 10px;margin-bottom:6px;background:var(--surface-2);border-color:var(--border)">${q}</button>`).join("")}
+        ${visibles.map(q=>`<button class="btn btn-sm" data-inspector-q="${q.replace(/"/g,"&quot;")}" style="display:block;width:100%;text-align:left;white-space:normal;padding:8px 10px;margin-bottom:6px;background:var(--surface-2);border-color:var(--border)">${q}</button>`).join("")}
+        ${todas.length>LIM?`<button class="btn btn-sm btn-ghost" id="insp-ver-mas" style="width:100%;margin-bottom:6px">${expandida?"Mostrar menos":`Ver las ${todas.length} preguntas`}</button>`:""}
       </div>
       <div style="flex:1;display:flex;flex-direction:column;min-height:200px;border-top:1px solid var(--border);margin-top:8px;padding-top:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -17536,6 +19082,7 @@ function triggerFunnel(){
       </div>
     </div>`;
     setTimeout(()=> renderMiniGraph(relAsocs), 30);
+    insp.querySelector("#insp-ver-mas")?.addEventListener("click", ()=>{ window._inspExpandida=!expandida; triggerFunnel(); });
     // click en inspector → agregar a sesión
     insp.querySelector("[data-refresh-preguntas]")?.addEventListener("click", ()=>{ triggerFunnel(); toast("Preguntas refrescadas"); });
     insp.querySelectorAll("[data-inspector-q]").forEach(btn=>{
@@ -17921,8 +19468,12 @@ $("#import-file").addEventListener("change",e=>{
     if(el) el.addEventListener(el.tagName==="SELECT"?"change":(el.type==="number"?"change":"input"), triggerFunnel);
   });
   document.getElementById("cf-add-sesion")?.addEventListener("click", ()=>{
-    sesionesDraft.push({id: uid("S"), fecha: new Date().toISOString().slice(0,10), notas:"", qa:[]});
+    const nueva={id: uid("S"), fecha: new Date().toISOString().slice(0,10), notas:"", qa:[]};
+    sesionesDraft.push(nueva);
+    if(!(window._sesAbiertas instanceof Set)) window._sesAbiertas=new Set();
+    window._sesAbiertas.add(nueva.id);
     renderSesionesDraft(); toast("Sesión agregada");
+    setTimeout(()=>{ const t=document.querySelector(`[data-sid="${nueva.id}"][data-field="notas"]`); t?.focus(); }, 60);
   });
   document.getElementById("cf-sesiones-list")?.addEventListener("click", e=>{
     const wb=e.target.closest("[data-wispr-qa]");
@@ -17932,6 +19483,42 @@ $("#import-file").addEventListener("change",e=>{
       if(ta){ ta.focus(); toast("🎙️ Campo enfocado — mantené presionada tu tecla de Wispr (Opción derecha / Fn) y hablá"); }
       return;
     }
+    // Guardar pregunta como regla propia
+    const rq=e.target.closest("[data-rule]");
+    if(rq){
+      const [sid, qi]=rq.getAttribute("data-rule").split(":");
+      const s=sesionesDraft.find(x=>x.id===sid); if(!s||!s.qa[qi]) return;
+      abrirReglaForm(s.qa[qi].q);
+      return;
+    }
+    // Agregar pregunta escrita a mano
+    const aq=e.target.closest("[data-add-q]");
+    if(aq){
+      const sid=aq.getAttribute("data-add-q");
+      const inp=document.querySelector(`[data-new-q="${sid}"]`);
+      const txt=(inp?.value||"").trim();
+      if(!txt) return inp?.focus();
+      const s=sesionesDraft.find(x=>x.id===sid); if(!s) return;
+      (s.qa=s.qa||[]).push({q:txt, a:"", resono:false});
+      renderSesionesDraft(); triggerFunnel(); toast("Pregunta agregada");
+      return;
+    }
+  });
+  // recordar qué sesiones quedaron abiertas (toggle no burbujea: se escucha en captura)
+  document.getElementById("cf-sesiones-list")?.addEventListener("toggle", e=>{
+    const d=e.target.closest("details.sesion"); if(!d) return;
+    if(!(window._sesAbiertas instanceof Set)) window._sesAbiertas=new Set();
+    d.open ? window._sesAbiertas.add(d.dataset.sid) : window._sesAbiertas.delete(d.dataset.sid);
+  }, true);
+  document.getElementById("cf-sesiones-list")?.addEventListener("keydown", e=>{
+    if(e.key!=="Enter") return;
+    const inp=e.target.closest("[data-new-q]"); if(!inp) return;
+    e.preventDefault();
+    const sid=inp.getAttribute("data-new-q");
+    const txt=(inp.value||"").trim(); if(!txt) return;
+    const s=sesionesDraft.find(x=>x.id===sid); if(!s) return;
+    (s.qa=s.qa||[]).push({q:txt, a:"", resono:false});
+    renderSesionesDraft(); triggerFunnel(); toast("Pregunta agregada");
   });
   // Grabación con MediaRecorder
   let mediaRecorder=null, audioChunks=[], grabarActivo=false;
@@ -17981,12 +19568,18 @@ $("#import-file").addEventListener("change",e=>{
     if(!sid||!field) return;
     const s=sesionesDraft.find(x=>x.id===sid); if(!s) return;
     s[field]=e.target.value;
+    // Las notas son el motivo que trae hoy: al escribirlas, refrescar sugerencias (con respiro)
+    if(field==="notas"){
+      clearTimeout(window._tfNotasT);
+      window._tfNotasT=setTimeout(()=>{ try{ triggerFunnel(); }catch(err){ console.warn("[TF notas]", err); } }, 600);
+    }
   });
   document.getElementById("cf-sesiones-list")?.addEventListener("change", e=>{
     const sid=e.target.dataset.sid, field=e.target.dataset.field;
     if(!sid||!field) return;
     const s=sesionesDraft.find(x=>x.id===sid); if(!s) return;
     s[field]=e.target.value;
+    if(field==="notas") triggerFunnel();
   });
   document.getElementById("cf-sesiones-list")?.addEventListener("click", e=>{
     const star=e.target.closest("[data-resono]");
@@ -18179,14 +19772,46 @@ $("#import-file").addEventListener("change",e=>{
       try{
         const j=JSON.parse(rd.result);
         const arr = Array.isArray(j.consultantes)?j.consultantes:(Array.isArray(j)?j:[]);
-        if(!arr.length) return toast("Sin consultantes en el archivo");
         let added=0;
-        arr.forEach(c=>{ if(!c.id) return; const idx=consultantes.findIndex(x=>x.id===c.id); if(idx>=0){ consultantes[idx]=Object.assign(consultantes[idx], c); added++; } else { consultantes.push(c); added++; } });
-        store.set("bio_consultantes_v1", consultantes);
-        renderConsultantes(); toast("Importados "+added);
+        if(arr.length){
+          arr.forEach(c=>{ if(!c.id) return; const idx=consultantes.findIndex(x=>x.id===c.id); if(idx>=0){ consultantes[idx]=Object.assign(consultantes[idx], c); } else { consultantes.push(c); } added++; });
+          store.set("bio_consultantes_v1", consultantes);
+        }
+        const extra=[];
+        // Backup completo (trae más que fichas)
+        if(Array.isArray(j.reglas)){
+          j.reglas.forEach(r=>{ if(!r.disparador) return; const k=norm(r.disparador); let ex=reglasUsuario.find(x=>norm(x.disparador||"")===k);
+            if(ex){ (r.preguntas||[]).forEach(q=>{ if(!ex.preguntas.includes(q)) ex.preguntas.push(q); }); } else reglasUsuario.push(r); });
+          store.set("bio_reglas_v1", reglasUsuario); extra.push("reglas");
+        }
+        if(Array.isArray(j.suenos) && typeof suenos!=="undefined"){ suenos=j.suenos; store.set("bio_suenos_v1",suenos); extra.push("sueños"); }
+        if(Array.isArray(j.asociaciones_propias) && typeof userAssoc!=="undefined"){ userAssoc=j.asociaciones_propias; store.set("bio_assoc_v1",userAssoc); extra.push("asociaciones"); }
+        if(Array.isArray(j.casos_propios) && typeof userCases!=="undefined"){ userCases=j.casos_propios; store.set("bio_cases_v1",userCases); }
+        actualizarReglasCount();
+        if(!added && !extra.length) return toast("Sin datos reconocibles en el archivo");
+        renderConsultantes(); toast("Importado: "+(added?added+" fichas ":"")+extra.join(" "));
       }catch(err){ toast("JSON inválido"); }
     }; rd.readAsText(f);
   });
+  // —— Reglas propias ——
+  document.getElementById("regla-guardar")?.addEventListener("click", guardarReglaDesdeForm);
+  document.getElementById("regla-cancelar")?.addEventListener("click", ()=>{
+    document.getElementById("cf-regla-form").style.display="none";
+  });
+  document.getElementById("btn-reglas")?.addEventListener("click", ()=>{
+    const p=document.getElementById("reglas-panel");
+    const abierto = p.style.display!=="none";
+    p.style.display = abierto ? "none" : "block";
+    if(!abierto) renderReglasPanel();
+  });
+  document.getElementById("reglas-panel")?.addEventListener("click", e=>{
+    const b=e.target.closest("[data-del-regla]"); if(!b) return;
+    reglasUsuario = reglasUsuario.filter(r=>r.id!==b.dataset.delRegla);
+    store.set("bio_reglas_v1", reglasUsuario);
+    renderReglasPanel(); actualizarReglasCount(); triggerFunnel(); toast("Regla eliminada");
+  });
+  document.getElementById("btn-backup")?.addEventListener("click", descargarBackup);
+  actualizarReglasCount(); actualizarBackupHint();
 })();
 
 
