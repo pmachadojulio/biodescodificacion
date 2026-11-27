@@ -274,6 +274,30 @@ details.sesion[open]>summary{border-bottom:1px solid var(--border)}
 .qa-ans textarea{flex:1;min-height:40px;margin-top:0;font-size:12.5px}
 #cf-regla-form input,#cf-regla-form textarea{width:100%}
 #reglas-panel .regla-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;background:var(--surface)}
+/* Preguntas de partida — guía Sellam */
+#cf-partida-wrap{border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface-2);padding:12px 14px;margin-top:14px}
+#cf-partida-wrap h3{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.pp-q{display:flex;gap:8px;align-items:flex-start;margin:6px 0;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface)}
+.pp-q>div{flex:1;min-width:0}
+.pp-q label{display:block;font-size:12.5px;margin-bottom:5px;color:var(--ink);line-height:1.4}
+.pp-q textarea{width:100%;min-height:36px;font-size:12.5px;margin:0}
+.pp-meta{font-size:10px;color:var(--ink-muted);margin-top:4px;line-height:1.35}
+.pp-line{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 9px;margin:4px 0;cursor:pointer;font-size:12.5px;color:var(--ink);font-family:inherit;line-height:1.35}
+.pp-line:hover{border-color:var(--border-strong)}
+.pp-line .pp-num{font-size:10px;color:var(--ink-muted);min-width:13px;padding-top:2px}
+.pp-line .pp-txt{flex:1;min-width:0}
+.pp-line .pp-st{font-size:10px;color:var(--ink-muted);padding-top:2px}
+.pp-line.answered .pp-st{color:var(--accent);font-weight:700}
+.pp-item .pp-body{display:none;padding:2px 0 4px 21px}
+.pp-item.open .pp-body{display:block}
+.pp-body textarea{width:100%;min-height:38px;font-size:12.5px;margin:0}
+.pp-prev{font-size:11px;color:var(--ink-muted);margin:0 0 2px 21px;line-height:1.35;font-style:italic}
+.pp-perfil{border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+.pp-perfil h4{font-size:12.5px;margin-bottom:6px;color:var(--accent)}
+.pp-row{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:6px 0;border-top:1px dashed var(--border)}
+.pp-row b{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-muted);padding-top:2px}
+.pp-row span{font-size:12px;line-height:1.45}
+.pp-frase{font-style:italic;color:var(--ink)}
 .repregunta{font-size:12.5px;margin:5px 0;padding:6px 10px;border-left:2px solid var(--capa-c);background:var(--surface-2);border-radius:4px;cursor:pointer}
 .repregunta:hover{background:var(--surface-3)}
 .repregunta small{color:var(--ink-muted);font-size:11px}
@@ -459,6 +483,16 @@ details.sesion[open]>summary{border-bottom:1px solid var(--border)}
     <div id="consultante-form-wrap" style="display:none;margin-top:18px">
       <div class="card-ficha" style="padding:18px 20px">
         <h2 class="sect" id="cf-title">Nuevo consultante</h2>
+        <div id="cf-partida-wrap">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+            <h3>Preguntas de partida — guía Sellam</h3>
+            <div class="row" style="gap:8px;align-items:center">
+              <span class="small muted" id="cf-partida-count" style="font-size:11px"></span>
+              <button type="button" class="btn btn-sm btn-ghost" id="cf-partida-toggle">Mostrar/ocultar</button>
+            </div>
+          </div>
+          <div id="cf-partida-body" style="display:none;margin-top:8px"></div>
+        </div>
         <div class="grid2" style="margin-top:10px">
           <div class="form-row"><label>Alias / código (anonimizado)</label><input id="cf-alias" placeholder="Ej: C-014"></div>
           <div class="form-row"><label>Edad</label><input id="cf-edad" type="number" placeholder="Ej: 34"></div>
@@ -665,7 +699,7 @@ const DB = {
   "version": 2,
   "generado": "2026-08-25",
   "nota_metodologica": "Capa A: asociaciones 'teoria_sellam' de fuentes citadas (entrevista La Vanguardia 2013 vía desarrolloconsciente.com + réplica verificada enpositivo.com; libros verificados, ed. Bérangel). Capa B ('observacion_clinica'): casuística y método dictado por el profesor en clases (transcripciones WisprFlow 08-09/08/26 + nota 'por vos voy a sufrir', ver carpeta transcripciones/) — material docente vivo, no bibliografía canónica. Verificación 2026-08-25 vía búsqueda Exa: Tomo 13 Bérangel (páncreas) confirmado; rodilla-sumisión corroborada por docente de línea Sellam. WhatsApp BioConexion 2025 (Vero/Adrián, 261 intervenciones, 97 audios transcriptos Whisper) aporta 4 asociaciones nuevas de estómago/ojos/vesícula/boca. Las 'NO VERIFICADO' son conocimiento difuso del ecosistema SIN fuente puntual: usar solo como pista.\n\n2026-08-25 — Confirmación de Julio: las notas de clase (Caso 2) citan explícitamente a Hamer (NMG), Sellam, V. Frankl y Laura Gutman; autores verificados y añadidos como referencias B20-B23. Las 7 asociaciones nuevas de Caso 2 se cargan en capa 'observacion_clinica' (casuística), NO en teoría Sellam.\n\n2026-08-30: +441p Sellam (proyecto sentido 7p, desordenes amorosos 33p, transgeneracional 117p San Cugat, yaciente II 230p, osteo 15/39p) — merge estructurado 40+20+38 asociaciones, 8+13+6 conceptos, 18+15 triggers embudo, B27-B28.\n\n2026-09-12: +222 asociaciones HOUSE-001..222 (capa 'ficcion_serie', 177 capítulos Dr. House, lectura órgano→conflicto según cuadernos Caso 2/Clavo/Exola/05-04) — personajes FICTICIOS, solo pedagógico, chip 'Sin verificar'.\n\n2026-10-14: +B53 Vilanova (recopilación C), B54 Tratado Postgrado, B55 Sellam 4º, B56 Corbera intro; 12 conceptos modelo (sentido/bifasicidad/capas/programante/tríada/3 libros/flor-árbol/didáctica/cualidades/inconsciente/microbios/ciclos); 3 órganos nuevos (ovarios, sangre, suprarrenales) + keywords Vilanova en 22 órganos; 19 asociaciones nuevas A208-A226 (Tratado/Sellam4/Corbera/Vilanova como referencia_teorica, honesto capa C); banco_preguntas_psico 42 (PSI-01..42 desde NotebookLM B31-B52) + 6 punteros en guía fases 3 y 5 + 6 triggers embudo.",
-  "integrado": "2026-11-13T08:36:56"
+  "integrado": "2026-11-27T15:33:28"
  },
  "bibliografia": [
   {
@@ -17107,16 +17141,16 @@ const DB = {
    "fase": 4,
    "claves": [
     "me fui",
-    "irse",
-    "se fue",
-    "se vino",
-    "se mudó",
-    "volvió al pueblo",
-    "volví al pueblo",
-    "dejar a mi hermano",
+    "irme",
+    "tuve que irme",
+    "me fui a estudiar",
+    "me fui del pueblo",
+    "dejé a mis hermanos",
     "dejar a mis hermanos",
+    "culpa por dejar",
     "estudiar afuera",
-    "estudiar lejos"
+    "estudiar lejos",
+    "volví al pueblo"
    ],
    "nota": "Cuando irse (estudiar, trabajar, migrar) coincide con el inicio o la persistencia del síntoma. Se trabaja permiso, culpa y lealtad: no el lugar, el derecho a irse.",
    "preguntas": [
@@ -17214,10 +17248,249 @@ const DB = {
     "¿Desde cuándo ocupás ese lugar en tu familia?"
    ]
   }
- ]
-};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ ],
+ "preguntas_partida": {
+  "titulo": "Preguntas de partida — guía de interpretación (Sellam)",
+  "nota": "Guía operativa de capa C sobre la metodología Sellam: leer el tipo de respuesta y elegir la próxima pregunta. No diagnostica.",
+  "evidencia": "hipotesis_personal",
+  "preguntas": [
+   {
+    "id": "PP-01",
+    "pregunta": "¿Cuál fue la mayor injusticia que viviste?",
+    "para_que": "Abre el eje rabia/injusticia y su órgano diana (hígado, vesícula)."
+   },
+   {
+    "id": "PP-02",
+    "pregunta": "¿Cuál fue el peor drama de tu familia, ese del que no se habla?",
+    "para_que": "Apunta al transgeneracional y al secreto familiar."
+   },
+   {
+    "id": "PP-03",
+    "pregunta": "¿Cuál fue tu mayor logro? ¿Y de qué te sentís más orgulloso?",
+    "para_que": "Revela el lugar asignado y a quién se le es leal al lograrlo."
+   },
+   {
+    "id": "PP-04",
+    "pregunta": "¿Qué es lo que más miedo te da perder?",
+    "para_que": "Señala el objeto de apego y el duelo anticipado."
+   },
+   {
+    "id": "PP-05",
+    "pregunta": "¿Qué es lo que nunca le dijiste a alguien?",
+    "para_que": "Búsqueda del no-dicho: garganta, boca, expresión."
+   },
+   {
+    "id": "PP-06",
+    "pregunta": "¿Cuál fue el momento más doloroso de tu vida?",
+    "para_que": "Ancla el bioshock y permite fechar el evento."
+   },
+   {
+    "id": "PP-07",
+    "pregunta": "¿De quién te despediste sin poder despedirte?",
+    "para_que": "Eje duelo bloqueado / yaciente."
+   },
+   {
+    "id": "PP-08",
+    "pregunta": "¿Qué te deben? ¿Y a quién le debés?",
+    "para_que": "Deuda simbólica: dinero, afecto, cuidado."
+   },
+   {
+    "id": "PP-09",
+    "pregunta": "¿Qué tuviste que hacer de chico/a que no te correspondía?",
+    "para_que": "Parentalización, hijo bastón, proyecto sentido."
+   },
+   {
+    "id": "PP-10",
+    "pregunta": "¿Qué secreto se guarda en tu familia?",
+    "para_que": "Secreto transgeneracional y quién lo paga."
+   },
+   {
+    "id": "PP-11",
+    "pregunta": "¿Qué no pudiste ser o hacer por tu familia?",
+    "para_que": "Renuncia y reparación: lo no vivido."
+   },
+   {
+    "id": "PP-12",
+    "pregunta": "¿Para qué te quiso tener tu mamá?",
+    "para_que": "Proyecto sentido: bastón, sustitución, payaso, pegamento…"
+   }
+  ],
+  "perfiles": [
+   {
+    "id": "PERF-01",
+    "perfil": "Evasiva / desafecto",
+    "frase": "«No sé… mi infancia fue normal. No me acuerdo mucho, la verdad.»",
+    "tonalidad": "Desafecto defensivo. Emoción encapsulada: la memoria afectiva no está integrada, no es que no haya dolor.",
+    "proyecto_sentido": "Compatible con yaciente (vida bloqueada, sin derecho a sentir) o duelo bloqueado temprano. El clan enseñó que recordar no se hace.",
+    "impacto_biologico": "Cabeza–mente, tiroides, sistema inmune. Fatiga, niebla, defensas bajas.",
+    "siguiente_pregunta": "«No te pido que te acuerdes. ¿Qué es lo primero que aparece si no tenés que acordarte: una imagen, un olor, una cocina, una puerta?»",
+    "organos": [
+     "cabeza-mente",
+     "tiroides",
+     "sistema-inmune"
+    ]
+   },
+   {
+    "id": "PERF-02",
+    "perfil": "Enfocada en el cuerpo",
+    "frase": "«A mí lo que me duele es la espalda. Lo demás no me importa.»",
+    "tonalidad": "Desplazamiento de lo psíquico al soma. El cuerpo habla primero porque es el único lugar autorizado a quejarse.",
+    "proyecto_sentido": "Dolor que sostiene al clan: el que aguanta. Desvalorización crónica (gota a gota), no bioshock único.",
+    "impacto_biologico": "Columna, huesos y articulaciones, músculos. Contracturas, lumbalgia, artrosis.",
+    "siguiente_pregunta": "«¿Qué venís sosteniendo? ¿Y quién te vio caer y no hizo nada?»",
+    "organos": [
+     "columna",
+     "huesos-articulaciones",
+     "musculos"
+    ]
+   },
+   {
+    "id": "PERF-03",
+    "perfil": "Enfocada en el dinero",
+    "frase": "«Nunca alcanza. Siempre falta, por más que trabaje.»",
+    "tonalidad": "Carencia afectiva traducida a material. La plata como medida del amor recibido.",
+    "proyecto_sentido": "Reparación de una deuda del clan; hijo «gasto» o «el que tiene que recuperar lo perdido». Fidelidad a la escasez familiar.",
+    "impacto_biologico": "Riñones, estómago, tejido adiposo. Retención, gastritis, sobrepeso de reserva.",
+    "siguiente_pregunta": "«¿A quién le debés algo que no se paga con plata? ¿Y qué te enseñaron sobre pedir?»",
+    "organos": [
+     "rinones",
+     "estomago",
+     "tejido-adiposo"
+    ]
+   },
+   {
+    "id": "PERF-04",
+    "perfil": "Enfocada en la pareja",
+    "frase": "«Siempre quiero más yo. A mí me toca amar y esperar.»",
+    "tonalidad": "Abandono anticipado. Hipervigilancia del vínculo: ama desde la carencia.",
+    "proyecto_sentido": "Duelo bloqueado de madre o padre: sigue buscando a quien se fue. Programa «amor imposible» o «casarse = morirse».",
+    "impacto_biologico": "Corazón, senos, ovarios / útero–próstata.",
+    "siguiente_pregunta": "«¿A quién esperás que vuelva cuando decís que te dejaron? ¿A qué edad te pasó por primera vez?»",
+    "organos": [
+     "corazon",
+     "senos",
+     "utero-prostata",
+     "ovarios"
+    ]
+   },
+   {
+    "id": "PERF-05",
+    "perfil": "Enfocada en los hijos",
+    "frase": "«Yo vivo por mis hijos. Lo que me pasa a mí no importa.»",
+    "tonalidad": "Fusión y deuda. La propia vida queda en suspenso; el hijo carga el sentido.",
+    "proyecto_sentido": "Proyecto sentido de sustitución o bastón. Hijo que repara el drama anterior (hijo de reemplazo, yaciente).",
+    "impacto_biologico": "Útero–próstata, senos, tiroides. También el órgano del síntoma del hijo.",
+    "siguiente_pregunta": "«¿Qué parte de vos quedó sin vivir el día que empezaste a vivir para ellos? ¿Qué te hubiera gustado ser?»",
+    "organos": [
+     "utero-prostata",
+     "senos",
+     "tiroides"
+    ]
+   },
+   {
+    "id": "PERF-06",
+    "perfil": "Enfocada en el reconocimiento",
+    "frase": "«Haga lo que haga, nunca alcanza. Nadie lo ve.»",
+    "tonalidad": "Desvalorización crónica. La mirada que falta es la que nunca llegó de chico.",
+    "proyecto_sentido": "Fidelidad familiar invisible: no se puede brillar más que el que no pudo. Doble o maestro: se carga con el lugar del otro.",
+    "impacto_biologico": "Tiroides, estómago, sangre. Hipotiroidismo, gastritis, anemias.",
+    "siguiente_pregunta": "«¿A quién le estarías faltando si te reconocieran? ¿Quién en tu familia no pudo lograr lo que vos lograste?»",
+    "organos": [
+     "tiroides",
+     "estomago",
+     "sangre"
+    ]
+   },
+   {
+    "id": "PERF-07",
+    "perfil": "Enfocada en la muerte",
+    "frase": "«Se murió y nunca pudimos hablar de eso. En casa no se nombra.»",
+    "tonalidad": "Duelo bloqueado. Dolor sin palabras: la pérdida quedó sin ceremonia.",
+    "proyecto_sentido": "Yaciente o duelo transgeneracional. Síndrome aniversario: el cuerpo repite la fecha (±7/10 días).",
+    "impacto_biologico": "Pulmones, corazón, sistema inmune.",
+    "siguiente_pregunta": "«¿Qué le hubieras dicho si podías? ¿Qué edad tenías vos… y qué edad tenés ahora?»",
+    "organos": [
+     "pulmones",
+     "corazon",
+     "sistema-inmune"
+    ]
+   },
+   {
+    "id": "PERF-08",
+    "perfil": "Enfocada en la injusticia",
+    "frase": "«Fue terrible lo que me hicieron. Y encima tuve que callarme.»",
+    "tonalidad": "Rabia contenida. Injusticia vivida como humillación: no se pudo responder.",
+    "proyecto_sentido": "Reparación de una injusticia del clan; lealtad al que fue tratado injustamente. La rabia se hereda cuando no se habla.",
+    "impacto_biologico": "Hígado, vesícula, estómago. Cólicos, reflujo, piedras.",
+    "siguiente_pregunta": "«¿A quién le hubiera correspondido enojarse en tu familia? ¿Quién se tragó esa rabia antes que vos?»",
+    "organos": [
+     "higado",
+     "vesicula",
+     "estomago"
+    ]
+   },
+   {
+    "id": "PERF-09",
+    "perfil": "Enfocada en el sacrificio",
+    "frase": "«Yo di todo por esta familia. Y nadie lo reconoce.»",
+    "tonalidad": "Culpa y deuda. El sacrificio se vuelve moneda: se cobra en reconocimiento.",
+    "proyecto_sentido": "Hijo de sustitución / hijo bastón. Fidelidad familiar invisible: sostener es el único modo de pertenecer.",
+    "impacto_biologico": "Columna, huesos, suprarrenales. Agotamiento, contracturas de carga.",
+    "siguiente_pregunta": "«¿Qué te deben por ese sacrificio? ¿Y qué te cobran cuando volvés a casa?»",
+    "organos": [
+     "columna",
+     "huesos-articulaciones",
+     "suprarrenales"
+    ]
+   },
+   {
+    "id": "PERF-10",
+    "perfil": "Enfocada en el secreto",
+    "frase": "«De eso no se habla. Mejor no preguntes.»",
+    "tonalidad": "Miedo y lealtad. El silencio protege al clan y enferma al que lo guarda.",
+    "proyecto_sentido": "Secreto transgeneracional: aborto, hijo no reconocido, muerte, cárcel, deuda. Alguien paga con el cuerpo lo que no se dice con la boca.",
+    "impacto_biologico": "Garganta, boca y dientes, tiroides. Nódulos, afonías, bruxismo.",
+    "siguiente_pregunta": "«¿Quién sabe ese secreto? ¿Y quién lo está pagando con el cuerpo?»",
+    "organos": [
+     "garganta",
+     "boca-dientes",
+     "tiroides"
+    ]
+   },
+   {
+    "id": "PERF-11",
+    "perfil": "Enfocada en la comparación",
+    "frase": "«Mi hermano era el inteligente. Yo era la que ayudaba.»",
+    "tonalidad": "Desvalorización por comparación. El lugar asignado se acepta como identidad.",
+    "proyecto_sentido": "Lugar fijo en la fratría: el que ayuda, el que no molesta, el que sostiene. Reparación del lugar del otro.",
+    "impacto_biologico": "Tiroides, piel, ojos. Piel como contacto y límite; ojos como «no quiero ver».",
+    "siguiente_pregunta": "«¿Qué lugar te tocó en tu familia? ¿Y cuál hubieras elegido vos si nadie decidía por vos?»",
+    "organos": [
+     "tiroides",
+     "piel",
+     "ojos"
+    ]
+   },
+   {
+    "id": "PERF-12",
+    "perfil": "Enfocada en sostener a todos",
+    "frase": "«Si yo no estoy, la casa se cae. Yo sostengo a mi familia.»",
+    "tonalidad": "Omnipotencia defensiva. No hay derecho a enfermar ni a descansar.",
+    "proyecto_sentido": "Hijo bastón / parentalización desde chico. Yaciente: se vive la vida de otro.",
+    "impacto_biologico": "Suprarrenales, columna, riñones. Estrés sostenido, agotamiento, dolor de carga.",
+    "siguiente_pregunta": "«¿Qué pasaría si un día no estás? ¿Quién se cae… y qué te pasaría a vos si no te necesitaran?»",
+    "organos": [
+     "suprarrenales",
+     "columna",
+     "rinones"
+    ]
+   }
+  ],
+  "nota_larga": "Tabla de trabajo construida sobre la metodología de Salomón Sellam (preguntas de partida, proyecto sentido, transgeneracional, duelo bloqueado). No es cita textual: es una guía operativa de capa C. Sirve para leer el tipo de respuesta del consultante y elegir la próxima pregunta, no para diagnosticar."
+ }
+};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-const APP_VERSION = "v2026.11.13-2";
+const APP_VERSION = "v2026.11.27-1";
 try{ console.log("%cBio·descodificación " + APP_VERSION, "font-weight:bold"); const _av=document.getElementById("app-version"); if(_av) _av.textContent=APP_VERSION; }catch(e){}
 /* Datos del usuario (persisten en localStorage) */
 const store = {
@@ -18473,6 +18746,11 @@ function resetCF(){
   sesionesDraft=[];
   arbolDraft = null;
   timelineDraft = [];
+  partidaDraft = {};
+  const pBody = document.getElementById("cf-partida-body");
+  if(pBody){ pBody.style.display="none"; pBody.innerHTML=""; }
+  const pCount = document.getElementById("cf-partida-count");
+  if(pCount) pCount.textContent="";
   ["cf-alias","cf-edad","cf-sintoma","cf-desde","cf-identidad","cf-contexto","cf-ocupacion"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
   const sel=document.getElementById("cf-organo"); if(sel) sel.value="";
   document.getElementById("cf-sugerencias").style.display="none";
@@ -18619,6 +18897,111 @@ function actualizarBackupHint(){
   el.textContent = dias<=0 ? "backup hoy" : "último backup: hace "+dias+" día"+(dias>1?"s":"");
   el.style.color = dias>7 ? "var(--danger)" : "var(--ink-muted)";
 }
+let partidaDraft = {};
+function partidaData(){ return DB.preguntas_partida || { preguntas:[], perfiles:[] }; }
+function partidaTexto(){
+  const qs = partidaData().preguntas||[];
+  return qs.map(q=>{ const a=(partidaDraft[q.id]||"").trim(); return a ? (q.pregunta+" "+a) : ""; }).filter(Boolean).join(" ");
+}
+function renderPartida(){
+  const wrap = document.getElementById("cf-partida-body");
+  if(!wrap) return;
+  const data = partidaData();
+  const qs = data.preguntas||[];
+  const respondidas = qs.filter(q=> String(partidaDraft[q.id]||"").trim()).length;
+  const c = document.getElementById("cf-partida-count");
+  if(c) c.textContent = respondidas + " de " + qs.length + " respondidas";
+  wrap.innerHTML = `
+    <p class="small muted" style="margin:0 0 8px;font-size:11.5px">${esc(data.nota||"")}</p>
+    <div id="cf-partida-qs">${qs.map((q,i)=>{ const val=String(partidaDraft[q.id]||"").trim(); return `
+      <div class="pp-item ${val?"answered open":""}" data-pp-item="${esc(q.id)}">
+        <button type="button" class="pp-line ${val?"answered":""}" data-pp-open="${esc(q.id)}">
+          <span class="pp-num">${i+1}</span>
+          <span class="pp-txt">${esc(q.pregunta)}</span>
+          <span class="pp-st">${val?"✓":"—"}</span>
+        </button>
+        <div class="pp-body">
+          <textarea data-partida="${esc(q.id)}" rows="2" placeholder="Respuesta literal del consultante… (🎙️ Wispr)">${esc(partidaDraft[q.id]||"")}</textarea>
+          <div class="pp-meta">${esc(q.para_que||"")}</div>
+        </div>
+        <div class="pp-prev">${val?esc(val.slice(0,120)):""}</div>
+      </div>`; }).join("")}</div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:14px 0 6px;gap:8px">
+      <b class="small" style="color:var(--accent)">Lectura clínica por perfil de respuesta</b>
+      <button type="button" class="btn btn-sm btn-ghost" id="cf-perfiles-toggle">Mostrar los 12 perfiles</button>
+    </div>
+    <div id="cf-perfiles" style="display:none"></div>`;
+  document.getElementById("cf-perfiles-toggle")?.addEventListener("click",()=>{
+    const p=document.getElementById("cf-perfiles");
+    const abierto = p.style.display !== "none";
+    p.style.display = abierto ? "none" : "block";
+    if(!abierto) renderPerfiles();
+  });
+}
+function renderPerfiles(){
+  const p = document.getElementById("cf-perfiles");
+  if(!p) return;
+  const perfiles = partidaData().perfiles||[];
+  p.innerHTML = perfiles.map(x=>`
+    <div class="pp-perfil">
+      <h4>${esc(x.perfil)}</h4>
+      <div class="pp-row"><b>Frase</b><span class="pp-frase">${esc(x.frase)}</span></div>
+      <div class="pp-row"><b>Tonalidad</b><span>${esc(x.tonalidad)}</span></div>
+      <div class="pp-row"><b>P. sentido</b><span>${esc(x.proyecto_sentido)}</span></div>
+      <div class="pp-row"><b>Biológico</b><span>${esc(x.impacto_biologico)}${(x.organos||[]).length?`<br>${x.organos.map(o=>`<span class="pill" style="font-size:10px;margin-top:5px" data-open="organ:${esc(o)}">${esc(organName(o)||o)}</span>`).join(" ")}`:""}</span></div>
+      <div class="pp-row"><b>Siguiente</b><span>${esc(x.siguiente_pregunta)}</span></div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px">
+        <button type="button" class="btn btn-sm" data-usar-perfil="${esc(x.id)}">→ agregar a la sesión</button>
+      </div>
+    </div>`).join("");
+}
+document.addEventListener("input", e=>{
+  const ta = e.target.closest?.("[data-partida]");
+  if(!ta) return;
+  const id = ta.getAttribute("data-partida");
+  partidaDraft[id] = ta.value;
+  const item = ta.closest(".pp-item");
+  const val = String(ta.value||"").trim();
+  if(item){
+    item.classList.toggle("answered", !!val);
+    const st = item.querySelector(".pp-st"); if(st) st.textContent = val ? "✓" : "—";
+    const line = item.querySelector(".pp-line"); if(line) line.classList.toggle("answered", !!val);
+    const prev = item.querySelector(".pp-prev"); if(prev) prev.textContent = val ? val.slice(0,120) : "";
+  }
+  const c = document.getElementById("cf-partida-count");
+  if(c){
+    const qs = partidaData().preguntas||[];
+    c.textContent = qs.filter(q=> String(partidaDraft[q.id]||"").trim()).length + " de " + qs.length + " respondidas";
+  }
+  clearTimeout(window._ppT);
+  window._ppT = setTimeout(()=>{ try{ triggerFunnel(); }catch(err){ console.warn("[PP]", err); } }, 600);
+});
+document.addEventListener("click", e=>{
+  const b = e.target.closest?.("[data-pp-open]");
+  if(!b) return;
+  const item = b.closest(".pp-item");
+  if(!item) return;
+  const abierto = item.classList.contains("open");
+  item.classList.toggle("open", !abierto);
+  if(!abierto){ const ta = item.querySelector("[data-partida]"); if(ta) setTimeout(()=>ta.focus(), 40); }
+});
+document.addEventListener("click", e=>{
+  const b = e.target.closest?.("[data-usar-perfil]");
+  if(!b) return;
+  const x = (partidaData().perfiles||[]).find(p=>p.id===b.getAttribute("data-usar-perfil"));
+  if(!x) return;
+  if(!sesionesDraft.length) sesionesDraft.push({id: uid("S"), fecha: new Date().toISOString().slice(0,10), notas:"", qa:[]});
+  sesionesDraft[sesionesDraft.length-1].qa.push({q: x.siguiente_pregunta, a:"", resono:false});
+  renderSesionesDraft(); triggerFunnel();
+  toast("Pregunta del perfil «"+x.perfil+"» agregada a la sesión");
+});
+document.getElementById("cf-partida-toggle")?.addEventListener("click", ()=>{
+  const body = document.getElementById("cf-partida-body");
+  if(!body) return;
+  const abierto = body.style.display !== "none";
+  body.style.display = abierto ? "none" : "block";
+  if(!abierto) renderPartida();
+});
 function openCF(pref={}){  resetCF();
   editingCid=null;
   if(pref.id){
@@ -18634,6 +19017,7 @@ function openCF(pref={}){  resetCF();
     sesionesDraft = JSON.parse(JSON.stringify(ensureSesiones(pref)));
     window._sesAbiertas = new Set(sesionesDraft.length ? [sesionesDraft[sesionesDraft.length-1].id] : []);
     guiaDraft = Object.assign({}, pref.guia||{});
+    partidaDraft = Object.assign({}, pref.partida||{});
     timelineDraft = JSON.parse(JSON.stringify(pref.timeline||[]));
     arbolDraft = pref.arbol ? JSON.parse(JSON.stringify(pref.arbol)) : null;
     // auto-extraer eventos si el contexto ya tiene fechas/edades y timeline vacío
@@ -18655,10 +19039,15 @@ function openCF(pref={}){  resetCF();
     if(pref.organo) $("#cf-organo").value=pref.organo;
     sesionesDraft=[{id: uid("S"), fecha: new Date().toISOString().slice(0,10), notas:"", qa:[]}];
     guiaDraft={};
+    partidaDraft={};
+    // En una ficha nueva la guía arranca abierta: es el punto de partida de la anamnesis
+    const pBody=document.getElementById("cf-partida-body");
+    if(pBody) pBody.style.display="block";
     $("#cf-title").textContent="Nuevo consultante";
   }
   renderSesionesDraft();
   renderCFGia();
+  renderPartida();
   renderCFTimeline();
   renderCFCiclos();
   // forzar que el árbol tome el contexto actual aunque estuviera vacío
@@ -18794,8 +19183,9 @@ function triggerFunnel(){
   const desde = ($("#cf-desde")?.value||"").trim();
   let ctx = ($("#cf-contexto")?.value||"").trim();
   const ocup = ($("#cf-ocupacion")?.value||"").trim().toLowerCase();
-  // Motivo que trae HOY la sesión en curso (notas de las sesiones)
-  const sesTxt = (typeof sesionesDraft!=="undefined" && Array.isArray(sesionesDraft) ? sesionesDraft : []).map(s=>s.notas||"").join(" \n ").trim();
+  // Motivo que trae HOY la sesión en curso (notas de las sesiones) + respuestas de partida
+  const sesTxtBase = (typeof sesionesDraft!=="undefined" && Array.isArray(sesionesDraft) ? sesionesDraft : []).map(s=>s.notas||"").join(" \n ").trim();
+  const sesTxt = [sesTxtBase, (typeof partidaTexto==="function" ? partidaTexto() : "")].filter(Boolean).join(" \n ").trim();
   const sesNorm = norm(sesTxt);
   const hasAny = sint || org || edad || desde || ctx || ocup || sesTxt;
   const sugWrap = $("#cf-sugerencias");
@@ -19659,6 +20049,7 @@ $("#import-file").addEventListener("change",e=>{
       ocupacion: document.getElementById("cf-ocupacion").value.trim(),
       contexto: document.getElementById("cf-contexto").value.trim(),
       guia: Object.assign({}, guiaDraft),
+      partida: Object.assign({}, partidaDraft),
       timeline: JSON.parse(JSON.stringify(timelineDraft)),
       arbol: JSON.parse(JSON.stringify(arbolDraft||{nodes:[],edges:[]})),
       sesiones: JSON.parse(JSON.stringify(sesionesDraft)),
@@ -19712,12 +20103,20 @@ $("#import-file").addEventListener("change",e=>{
     el.style.display="block";
     const sesHtml = ensureSesiones(c).map((s,i)=>`<div class="sesion" style="margin-top:8px"><div class="sesion-head"><b>Sesión ${i+1} — ${esc(s.fecha)}</b></div><div class="small" style="white-space:pre-wrap">${esc(s.notas||"—")}</div>${s.audioURL?`<audio src="${s.audioURL}" controls style="width:100%;margin-top:6px"></audio>`:""}${(s.qa&&s.qa.length? s.qa.map(q=>`<div class="small" style="margin:4px 0;padding:4px 8px;background:var(--surface-2);border-radius:4px;${q.resono?'border-left:2px solid var(--accent)':''}"><b>${esc(q.q)} ${q.resono?'<span class="resono-star">★ le resonó</span>':''}</b><br>${esc(q.a||"—")}</div>`).join("") : "")}</div>`).join("");
     const guiaHtml = c.guia ? Object.entries(c.guia).filter(([k,v])=>String(v||"").trim()).map(([k,v])=>{ const fase=(typeof faseData!=="undefined"?faseData():DB.guia_fases||[]).find(f=>String(f.fase)===String(k)); return `<div class="small" style="margin:6px 0;padding:8px 10px;background:var(--surface-2);border-radius:6px"><b>Fase ${k} — ${fase?fase.nombre:""}</b><br>${String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`; }).join("") : "";
+    const partidaHtml = (()=>{
+      const resp = c.partida||{};
+      const qs = (DB.preguntas_partida?.preguntas)||[];
+      const items = qs.filter(q=> String(resp[q.id]||"").trim());
+      if(!items.length) return "";
+      return items.map(q=>`<div class="small" style="margin:5px 0;padding:7px 10px;background:var(--surface-2);border-radius:6px"><b style="color:var(--ink-muted)">${esc(q.pregunta)}</b><br>${esc(resp[q.id])}</div>`).join("");
+    })();
     el.innerHTML = `<div class="card-ficha" style="border-color:var(--accent)">
       <button class="btn btn-sm btn-ghost" onclick="showConsultantesList()" style="margin-bottom:10px">← Volver a consultantes</button>
       <div class="row" style="justify-content:space-between"><b>${esc(c.alias)} · ${esc(c.sintoma)}</b><span class="small muted">${esc(c.fecha)}</span></div>
       <p class="small muted" style="margin-top:8px">Órgano: ${esc(organName(c.organo)||"—")} · ${esc(c.edad?c.edad+" años":"")} · desde ${esc(c.desde||"—")} · ${esc(c.identidad||"—")} ${esc(c.ocupacion?"· "+c.ocupacion:"")}</p>
       <p class="small" style="margin-top:8px;white-space:pre-wrap">${esc(c.contexto||"—")}</p>
       ${(c.timeline&&c.timeline.length?`<div style="margin-top:8px"><b class="small" style="color:var(--accent)">Línea de tiempo</b><div style="display:flex;gap:6px;overflow-x:auto;padding:6px 0">${c.timeline.map(e=>`<span class="pill" style="font-size:11px">${esc((e.fecha||e.edad||"")+" · "+(e.titulo||"").slice(0,14))}</span>`).join(" ")}</div></div>`:"")}
+      ${partidaHtml?`<div style="margin-top:10px"><b class="small" style="color:var(--accent)">Preguntas de partida</b>${partidaHtml}</div>`:""}
       ${guiaHtml?`<div style="margin-top:10px"><b class="small" style="color:var(--accent)">Guía — este consultante</b>${guiaHtml}</div>`:""}
       <div style="margin-top:10px">${sesHtml}</div>
       <div class="row" style="margin-top:10px">
